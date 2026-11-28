@@ -28,3 +28,16 @@ runs/pacebench_status/
 runs_*.log
 *_backup.py
 *.tmp
+# ---- no result graphs/figures in the public repo (user request) ----
+paper_assets/
+docs/figures/
+docs/make_animations.py
+docs/animations/*
+!docs/animations/pacetwin_explainer.gif
+!docs/animations/pacetwin_chip.gif
+embedded/report/*.png
+embedded/report/*.pdf
+embedded/report/*.tex
+pacebench/**/fig_*
+*.png
+!docs/**/pacetwin_*.png

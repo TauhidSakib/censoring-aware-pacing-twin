@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaceTwin 3D</title>
+<meta name="description" content="Interactive 3D explainer: a pacemaker that learns a censoring-aware digital twin of the heart, plans with MPC, and runs on an Arm Cortex-M4F.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090f; --panel: rgba(16, 20, 30, 0.82); --line: rgba(255,255,255,0.10); --ink: #eef2f7; --muted: #9aa4b2;
+  --blue: #4ea1ff; --cyan: #37e0d0; --red: #ff5a5f; --green: #3ddc84; --gold: #ffc24b; --violet: #a98bff;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #07090f; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; overflow: hidden; }
+#stage { position: fixed; inset: 0; }
+header { position: fixed; top: 0; left: 0; right: 0; padding: 14px 18px; display: flex; align-items: center; gap: 12px;
+  background: linear-gradient(to bottom, rgba(7,9,15,0.9), rgba(7,9,15,0)); pointer-events: none; }
+header h1 { font-size: 17px; margin: 0; font-weight: 700; letter-spacing: 0.2px; }
+header .tag { font-size: 12px; color: var(--muted); }
+header a { pointer-events: auto; margin-left: auto; color: var(--blue); font-size: 13px; text-decoration: none; }
+#panel { position: fixed; left: 16px; bottom: 16px; width: min(440px, calc(100vw - 32px)); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px; backdrop-filter: blur(10px); }
+#steps { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+#steps button { flex: 1 1 0; min-width: 34px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--muted); font: 600 12px Inter, sans-serif; cursor: pointer; }
+#steps button.on { background: var(--blue); color: #001022; border-color: var(--blue); }
+#kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--cyan); margin-bottom: 4px; }
+#title { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+#body { font-size: 13.5px; line-height: 1.5; color: #c9d2de; margin: 0; min-height: 84px; }
+#controls { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+#controls button { border: 1px solid var(--line); background: rgba(255,255,255,0.04); color: var(--ink); border-radius: 8px;
+  padding: 6px 12px; font: 600 12.5px Inter, sans-serif; cursor: pointer; }
+#controls .hint { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+#hud { position: fixed; right: 16px; top: 64px; width: 250px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 14px; font: 500 12px "JetBrains Mono", monospace; display: none; }
+#hud .row { display: flex; justify-content: space-between; margin: 3px 0; color: #c9d2de; }
+#hud .v { color: var(--gold); }
+#hud h3 { font: 700 12px Inter, sans-serif; margin: 0 0 6px; color: var(--ink); letter-spacing: 0.3px; }
+.lbl { position: fixed; font: 600 11.5px Inter, sans-serif; color: var(--ink); background: rgba(10,14,22,0.72);
+  border: 1px solid var(--line); padding: 3px 7px; border-radius: 6px; pointer-events: none; white-space: nowrap;
+  transform: translate(-50%, -140%); transition: opacity 0.4s; }
+@media (max-width: 640px) { #hud { top: auto; bottom: 230px; right: 16px; width: 210px; } #body { min-height: 110px; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<header><h1>PaceTwin 3D</h1><span class="tag">a pacemaker that thinks before it paces</span>
+  <a href="https://github.com/TauhidSakib/censoring-aware-pacing-twin">View code on GitHub →</a></header>
+<div id="hud"><h3>Arm Cortex-M4F · live</h3>
+  <div class="row"><span>instructions</span><span class="v" id="h-ins">0</span></div>
+  <div class="row"><span>time @ 13 MHz</span><span class="v" id="h-t">0.00 ms</span></div>
+  <div class="row"><span>candidates tested</span><span class="v" id="h-c">0 / 15</span></div>
+  <div class="row"><span>code + weights</span><span class="v">5.3 KB</span></div>
+  <div class="row"><span>twin table (SRAM)</span><span class="v">2.8 KB</span></div>
+  <div class="row"><span>matches Python</span><span class="v">120 / 120</span></div>
+</div>
+<div id="panel">
+  <div id="steps"></div>
+  <div id="kicker"></div>
+  <h2 id="title"></h2>
+  <p id="body"></p>
+  <div id="controls"><button id="prev">◀ Back</button><button id="play">❚❚ Pause</button><button id="next">Next ▶</button>
+    <span class="hint">drag to rotate · scroll to zoom</span></div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const P = new URLSearchParams(location.search);
+const CAPTURE = P.has("capture");
+const C = { blue: 0x4ea1ff, cyan: 0x37e0d0, red: 0xff5a5f, green: 0x3ddc84, gold: 0xffc24b, violet: 0xa98bff, steel: 0x9aa4b2 };
+
+const CH = [
+  { k: "1 · The problem", t: "Pacemakers follow fixed rules",
+    b: "Today a pacemaker uses the same rate and AV delay for almost everyone. It often paces the lower chamber (ventricle) even when the heart could beat on its own, which desynchronises the heart and drains the battery.",
+    cam: [0, 1.2, 9.5], look: [-1.2, 0.3, 0] },
+  { k: "2 · Sensing", t: "The device feels every beat",
+    b: "Two leads sit in the right atrium and ventricle. For every beat the device knows when the atrium fired and whether the ventricle followed by itself, and how long that took (the AV conduction time).",
+    cam: [-3.8, 1.6, 6.2], look: [-2.6, 0.4, 0] },
+  { k: "3 · Hidden beats", t: "When the device paces first, the truth is hidden",
+    b: "If the pacemaker fires before the heart's own impulse arrives, that beat's true conduction time is never seen. Green beats were observed; red beats were cut off at the AV-delay wall. Throwing them away fools a learner, so we use a censored likelihood that counts them correctly.",
+    cam: [0.9, 2.1, 6.8], look: [0.6, 1.2, 0.6] },
+  { k: "4 · Digital twin", t: "A tiny copy of this patient's heart",
+    b: "Each sensed beat flows into a digital twin of the AV node: physiology equations plus a small neural network (803 parameters), updated every 50 beats from this patient's own data.",
+    cam: [1.0, 1.4, 8.0], look: [0.2, 0.2, 0] },
+  { k: "5 · Thinking before pacing", t: "Test 133 settings on the twin first",
+    b: "Every 4 beats the controller (model predictive control) simulates the next beats on the twin for 19 rates × 7 AV delays = 133 settings, and scores each one for blood flow, unnecessary ventricular pacing and pulses. The best one lights up.",
+    cam: [1.6, 3.6, 9.4], look: [1.0, -1.1, 3.2] },
+  { k: "6 · Pacing", t: "Apply the best setting, then repeat",
+    b: "The chosen rate and AV delay go back to the device, which paces only where needed and lets the heart conduct naturally when it can. The loop repeats every few beats as the patient rests, walks or exercises.",
+    cam: [-1.6, 1.4, 8.6], look: [-1.8, 0.2, 0.4] },
+  { k: "7 · On the chip", t: "The same brain, running on a microcontroller",
+    b: "A pacemaker-sized version (15 nearby settings, 4-beat look-ahead) was written in C and run on an Arm Cortex-M4F: every decision matched the Python model, it fits in 5.3 KB, and one decision takes about 5 ms at 13 MHz.",
+    cam: [0, 4.2, 6.2], look: [0, 0, 0] },
+];
+
+// ---------------------------------------------------------------- renderer, scene, lights
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: CAPTURE });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07090f);
+scene.fog = new THREE.Fog(0x07090f, 14, 30);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(...CH[0].cam);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.minDistance = 3; controls.maxDistance = 18;
+scene.add(new THREE.HemisphereLight(0xbcd7ff, 0x1a1020, 0.9));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 7, 6); scene.add(key);
+const rim = new THREE.PointLight(0x4ea1ff, 30, 20); rim.position.set(-6, 2, -4); scene.add(rim);
+
+// floor grid
+const grid = new THREE.GridHelper(30, 60, 0x1b2333, 0x111725); grid.position.y = -2.2; scene.add(grid);
+
+// ---------------------------------------------------------------- heart builder
+function makeHeart(wire) {
+  const g = new THREE.Group();
+  const M = (color, extra = {}) => wire
+    ? new THREE.MeshBasicMaterial({ color: C.cyan, wireframe: true, transparent: true, opacity: 0.5 })
+    : new THREE.MeshPhysicalMaterial({ color, roughness: 0.38, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.35, ...extra });
+  const muscle = M(0xa3182f, { emissive: 0x2a0309 });
+  // ventricles: lathe-shaped body (apex down), tilted like a real heart
+  const prof = [[0.001, -1.25], [0.3, -1.12], [0.58, -0.8], [0.76, -0.38], [0.82, 0.0], [0.74, 0.32], [0.52, 0.52], [0.001, 0.58]]
+    .map(([r, y]) => new THREE.Vector2(r, y));
+  const V = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), muscle);
+  V.scale.set(1.15, 1, 0.9); V.rotation.z = -0.32; V.position.set(0.05, -0.15, 0); g.add(V);
+  const sph = (x, y, z, r, mat) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 24), mat); m.position.set(x, y, z); g.add(m); return m; };
+  const RA = sph(-0.62, 0.72, 0.18, 0.44, muscle), LA = sph(0.42, 0.82, -0.28, 0.4, muscle);
+  sph(-0.78, 0.52, 0.42, 0.18, muscle); sph(0.68, 0.62, 0.05, 0.15, muscle);            // auricles
+  const tube = (pts, r, mat) => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+    const m = new THREE.Mesh(new THREE.TubeGeometry(c, 60, r, 16), mat); g.add(m); return m; };
+  tube([[0.12, 0.5, 0.0], [0.2, 1.35, 0.0], [-0.05, 1.75, -0.2], [-0.55, 1.55, -0.45], [-0.65, 0.95, -0.6]], 0.17, M(0xc0283c, { emissive: 0x2a0309 }));   // aorta
+  tube([[-0.12, 0.45, 0.38], [0.05, 1.22, 0.5], [0.45, 1.42, 0.25], [0.8, 1.32, -0.05]], 0.15, M(0x6f3a8f, { emissive: 0x16081f }));   // pulmonary trunk
+  tube([[-0.82, 0.85, 0.0], [-0.86, 1.65, 0.0]], 0.13, M(0x3a4fa8, { emissive: 0x0a1030 }));                                          // superior vena cava
+  const cor = M(0xe0a050, { emissive: 0x3a2205 });
+  tube([[0.05, 0.42, 0.66], [0.02, -0.15, 0.78], [-0.12, -0.75, 0.62], [-0.32, -1.1, 0.25]], 0.026, cor);                             // LAD
+  tube([[-0.42, 0.4, 0.62], [-0.72, 0.0, 0.55], [-0.82, -0.45, 0.25]], 0.022, cor);                                                   // RCA
+  const av = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 16), new THREE.MeshBasicMaterial({ color: C.gold }));
+  av.position.set(-0.15, 0.36, 0.62); g.add(av);
+  g.userData = { RA, LA, V, av };
+  return g;
+}
+const heart = makeHeart(false); heart.position.set(-2.4, 0.2, 0); scene.add(heart);
+const twin = makeHeart(true); twin.position.set(2.6, 0.2, 0); twin.scale.setScalar(0.85); scene.add(twin);
+const twinCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 1), new THREE.MeshBasicMaterial({ color: C.violet, wireframe: true }));
+twinCore.position.copy(twin.position).add(new THREE.Vector3(0, 0.25, 0)); scene.add(twinCore);
+
+// ---------------------------------------------------------------- pacemaker can + leads
+const can = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.5, 8, 24),
+  new THREE.MeshStandardMaterial({ color: 0xc9d1dc, metalness: 0.9, roughness: 0.25 }));
+can.scale.set(1, 1, 0.35); can.rotation.z = Math.PI / 2; can.position.set(-5.2, 2.0, 0.8); scene.add(can);
+const header = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.2), new THREE.MeshStandardMaterial({ color: 0x5b6b80, roughness: 0.4 }));
+header.position.set(-4.62, 2.0, 0.8); scene.add(header);
+function lead(points, color) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.028, 8), new THREE.MeshStandardMaterial({ color, roughness: 0.5 })));
+  return curve;
+}
+const leadA = lead([[-4.5, 2.0, 0.8], [-3.9, 1.9, 0.9], [-3.2, 1.4, 0.7], [-2.86, 1.0, 0.45]], 0x8fa3bd);
+const leadV = lead([[-4.5, 2.0, 0.8], [-4.0, 1.6, 1.1], [-3.2, 0.4, 0.9], [-2.75, -0.7, 0.55]], 0x8fa3bd);
+const toTwin = new THREE.CatmullRomCurve3([[-4.6, 2.2, 0.8], [-1.5, 3.2, 1.2], [1.2, 2.8, 0.6], [2.4, 1.0, 0.3]].map(p => new THREE.Vector3(...p)));
+const twinPath = new THREE.Mesh(new THREE.TubeGeometry(toTwin, 80, 0.012, 6), new THREE.MeshBasicMaterial({ color: C.violet, transparent: true, opacity: 0.35 }));
+scene.add(twinPath);
+
+// glowing pulses
+function glow(color, r = 0.08) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({ color }));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(r * 2.4, 16, 12), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.25 }));
+  m.add(halo); scene.add(m); return m;
+}
+const pulseA = glow(C.blue), pulseV = glow(C.blue), senseA = glow(C.green, 0.06), senseV = glow(C.green, 0.06);
+const packets = Array.from({ length: 8 }, (_, i) => glow(i % 3 === 2 ? C.red : C.green, 0.055));
+
+// ---------------------------------------------------------------- censoring ribbons
+const cens = new THREE.Group(); scene.add(cens); cens.position.set(-0.1, 1.5, 0.9);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(0.02, 1.9), new THREE.MeshBasicMaterial({ color: C.gold }));
+wall.position.set(1.4, 0, 0); cens.add(wall);
+const wallGlass = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.0, 1.2), new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0.12 }));
+wallGlass.position.set(1.4, 0, 0); cens.add(wallGlass);
+const ribbons = [];
+const rr = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); };
+for (let i = 0; i < 9; i++) {
+  const len = 0.7 + rr(i + 1) * 1.3;                     // true conduction time (scaled)
+  const seen = len < 1.4;
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(1, 0.11, 0.11), new THREE.MeshStandardMaterial({ color: seen ? C.green : C.red, emissive: seen ? 0x0b3a1c : 0x3a0b0b }));
+  const ghost = new THREE.Mesh(new THREE.BoxGeometry(1, 0.11, 0.11), new THREE.MeshBasicMaterial({ color: C.red, transparent: true, opacity: 0.45, wireframe: true }));
+  const y = 0.85 - i * 0.21;
+  bar.position.set(0, y, 0); ghost.position.set(0, y, 0); cens.add(bar); cens.add(ghost);
+  ribbons.push({ bar, ghost, len, seen, y });
+}
+
+// ---------------------------------------------------------------- MPC candidate grid (19 x 7)
+const NR = 19, NA = 7;
+const cost = (i, j) => { const x = (i - 12.5) / 6, y = (j - 3.2) / 2.2; return 0.35 + 0.65 * (x * x * 0.55 + y * y * 0.45) + 0.12 * Math.sin(i * 1.7 + j); };
+const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.19, 1, 0.19), new THREE.MeshStandardMaterial({ roughness: 0.35 }), NR * NA);
+bars.position.set(-0.9, -2.2, 2.7); scene.add(bars);
+let bestI = 0, bestJ = 0, bestC = 9;
+for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const c = cost(i, j); if (c < bestC) { bestC = c; bestI = i; bestJ = j; } }
+const bestMarker = glow(C.gold, 0.12);
+const dummy = new THREE.Object3D(), col = new THREE.Color();
+
+// ---------------------------------------------------------------- chip (phase 2)
+const chip = new THREE.Group(); chip.position.set(0, -0.2, 0); scene.add(chip);
+const pkg = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.32, 3.2), new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.55, metalness: 0.2 }));
+chip.add(pkg);
+const pinMat = new THREE.MeshStandardMaterial({ color: 0xd9dee6, metalness: 1, roughness: 0.2 });
+for (let s = 0; s < 4; s++) for (let k = 0; k < 12; k++) {
+  const pin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.34), pinMat);
+  const o = -1.37 + k * 0.25, rot = s * Math.PI / 2;
+  pin.position.set(Math.cos(rot) * 1.74 - Math.sin(rot) * o, -0.12, Math.sin(rot) * 1.74 + Math.cos(rot) * o);
+  pin.rotation.y = -rot + Math.PI / 2; chip.add(pin);
+}
+const die = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.04, 2.3), new THREE.MeshStandardMaterial({ color: 0x2a3550, metalness: 0.6, roughness: 0.3, emissive: 0x0a1222 }));
+die.position.y = 0.18; chip.add(die);
+const blocks = {};
+const blk = (name, x, z, w, d, color, label) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25, roughness: 0.4 }));
+  m.position.set(x, 0.25, z); chip.add(m); blocks[name] = { m, label }; return m;
+};
+blk("cpu", -0.45, -0.45, 0.95, 0.95, C.blue, "Cortex-M4F core + FPU");
+blk("flash", 0.62, -0.45, 0.7, 0.95, C.violet, "Flash: code 2.2 KB + twin weights 3.2 KB");
+blk("sram", 0.62, 0.55, 0.7, 0.75, C.cyan, "SRAM: twin table 2.8 KB");
+blk("io", -0.45, 0.6, 0.95, 0.55, C.green, "Sensing in / pacing out");
+const chipPackets = Array.from({ length: 6 }, (_, i) => { const g = glow([C.green, C.cyan, C.blue, C.gold, C.blue, C.gold][i], 0.05); return g; });
+const rollouts = Array.from({ length: 15 }, (_, i) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1, 0.05), new THREE.MeshBasicMaterial({ color: C.blue, transparent: true, opacity: 0.85 }));
+  m.position.set(-0.84 + (i % 5) * 0.2, 0.3, -0.8 + Math.floor(i / 5) * 0.2); chip.add(m); return m;
+});
+
+// ---------------------------------------------------------------- HTML labels
+const labels = [];
+function label(text, obj, offset, chapters) {
+  const el = document.createElement("div"); el.className = "lbl"; el.textContent = text; document.body.appendChild(el);
+  labels.push({ el, obj, offset: new THREE.Vector3(...offset), chapters }); return el;
+}
+label("Patient's heart", heart, [0, 1.75, 0], [0, 1, 2, 3, 5]);
+label("Pacemaker", can, [0, 0.55, 0], [0, 1, 5]);
+label("AV node", heart.userData.av, [0, 0.05, 0], [1, 2]);
+label("Digital twin", twin, [0, 1.75, 0], [3, 4]);
+label("AV-delay wall: device paces here", wall, [0, 1.12, 0], [2]);
+label("133 candidate settings: 19 rates x 7 AV delays (lower = better)", bars, [2.3, 1.45, 0.75], [4]);
+label("Best setting", bestMarker, [0, 0.35, 0], [4, 5]);
+for (const [n, b] of Object.entries(blocks)) label(b.label, b.m, [0, 0.35, 0], [6]);
+
+// ---------------------------------------------------------------- chapter state
+let ch = Number(P.get("ch") || 0), playing = !CAPTURE, chStart = 0;
+const steps = document.getElementById("steps");
+CH.forEach((c, i) => { const b = document.createElement("button"); b.textContent = i + 1; b.title = c.t; b.onclick = () => go(i, true); steps.appendChild(b); });
+const camFrom = new THREE.Vector3(), camTo = new THREE.Vector3(), lookFrom = new THREE.Vector3(), lookTo = new THREE.Vector3();
+let camT = 1;
+function go(i, user) {
+  ch = (i + CH.length) % CH.length; chStart = clock;
+  [...steps.children].forEach((b, k) => b.classList.toggle("on", k === ch));
+  document.getElementById("kicker").textContent = CH[ch].k;
+  document.getElementById("title").textContent = CH[ch].t;
+  document.getElementById("body").textContent = CH[ch].b;
+  document.getElementById("hud").style.display = ch === 6 ? "block" : "none";
+  camFrom.copy(camera.position); lookFrom.copy(controls.target);
+  camTo.set(...CH[ch].cam); lookTo.set(...CH[ch].look); camT = CAPTURE ? 1 : 0;
+  if (CAPTURE) { camera.position.copy(camTo); controls.target.copy(lookTo); }
+  if (user) { playing = false; setPlay(); }
+}
+const playBtn = document.getElementById("play");
+function setPlay() { playBtn.textContent = playing ? "❚❚ Pause" : "▶ Play"; }
+playBtn.onclick = () => { playing = !playing; chStart = clock; setPlay(); };
+document.getElementById("next").onclick = () => go(ch + 1, true);
+document.getElementById("prev").onclick = () => go(ch - 1, true);
+addEventListener("keydown", e => { if (e.key === "ArrowRight") go(ch + 1, true); if (e.key === "ArrowLeft") go(ch - 1, true); });
+
+// ---------------------------------------------------------------- animation
+let clock = CAPTURE ? Number(P.get("t") || 0) : 0;
+const BEAT = 1.1;                                     // seconds per beat (animation time)
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function along(m, curve, u, vis = true) { m.visible = vis && u >= 0 && u <= 1; if (m.visible) m.position.copy(curve.getPointAt(Math.min(1, Math.max(0, u)))); }
+
+function update(dt) {
+  if (!CAPTURE) clock += dt;
+  if (playing && !CAPTURE && clock - chStart > 9) go(ch + 1, false);
+  if (camT < 1) { camT = Math.min(1, camT + dt / 1.6); const e = ease(camT); camera.position.lerpVectors(camFrom, camTo, e); controls.target.lerpVectors(lookFrom, lookTo, e); }
+  const ph = (clock % BEAT) / BEAT;                    // phase within a beat
+  const atr = Math.exp(-Math.pow((ph - 0.08) / 0.06, 2)), ven = Math.exp(-Math.pow((ph - 0.32) / 0.08, 2));
+  const H = heart.userData;
+  [H.RA, H.LA].forEach(m => m.scale.setScalar(1 - 0.09 * atr));
+  H.V.scale.set(1.15 * (1 - 0.07 * ven), 1 - 0.08 * ven, 0.9 * (1 - 0.07 * ven));
+  H.av.material.color.setHex(ph > 0.12 && ph < 0.3 ? C.gold : 0x7a5a20);
+  const T = twin.userData; T.V.scale.set(1.15 * (1 - 0.05 * ven), 1 - 0.06 * ven, 0.9);
+  const showTwin = ch >= 3 && ch <= 5;
+  twin.visible = showTwin; twinCore.visible = showTwin; twinPath.visible = ch === 3 || ch === 4;
+  twinCore.rotation.y += dt * 0.8; twinCore.rotation.x += dt * 0.3;
+  heart.rotation.y = Math.sin(clock * 0.25) * 0.12;
+
+  // pacing / sensing pulses
+  const pacing = ch === 0 || ch === 5;
+  along(pulseA, leadA, (ph - 0.0) / 0.08, pacing && ch !== 5 ? true : ch === 5 && Math.floor(clock / BEAT) % 2 === 0);
+  along(pulseV, leadV, (ph - 0.22) / 0.1, ch === 0);
+  along(senseA, leadA, 1 - (ph - 0.1) / 0.12, ch === 1 || ch === 3);
+  along(senseV, leadV, 1 - (ph - 0.36) / 0.14, ch === 1 || ch === 3 || ch === 5);
+
+  // data packets to the twin
+  packets.forEach((p, i) => along(p, toTwin, ((clock * 0.35 + i / packets.length) % 1), ch === 3 || ch === 4));
+
+  // censoring ribbons
+  cens.visible = ch === 2;
+  if (cens.visible) {
+    const grow = Math.min(1, (clock - chStart) / 4.5);
+    ribbons.forEach((r, i) => {
+      const g = Math.min(1, Math.max(0, grow * 1.6 - i * 0.07));
+      const shown = Math.min(r.len, 1.4) * g, full = r.len * g;
+      r.bar.scale.x = Math.max(0.001, shown); r.bar.position.x = shown / 2;
+      const hit = !r.seen && full >= 1.4;
+      r.bar.material.color.setHex(hit ? C.red : C.green); r.bar.material.emissive.setHex(hit ? 0x3a0b0b : 0x0b3a1c);
+      r.ghost.visible = hit; r.ghost.scale.x = Math.max(0.001, full); r.ghost.position.x = full / 2;
+    });
+  }
+
+  // MPC grid
+  bars.visible = ch === 4 || ch === 5; bestMarker.visible = bars.visible;
+  if (bars.visible) {
+    const sweep = ((clock - chStart) * 0.55) % 1.6;
+    for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) {
+      const c = cost(i, j), h = 0.1 + c * 0.95, idx = i * NA + j;
+      const lit = Math.abs(i / (NR - 1) - sweep) < 0.07;
+      dummy.position.set(i * 0.25, h / 2, j * 0.25); dummy.scale.set(1, h, 1); dummy.updateMatrix();
+      bars.setMatrixAt(idx, dummy.matrix);
+      const isBest = i === bestI && j === bestJ && (sweep > bestI / (NR - 1) || ch === 5);
+      col.setHex(isBest ? C.gold : lit ? 0xffffff : 0).lerp(new THREE.Color(0x2b6cff), isBest || lit ? 0 : 1).lerp(new THREE.Color(0xff5a5f), isBest || lit ? 0 : Math.min(1, (c - 0.3) * 0.9));
+      bars.setColorAt(idx, col);
+    }
+    bars.instanceMatrix.needsUpdate = true; bars.instanceColor.needsUpdate = true;
+    bestMarker.position.set(bars.position.x + bestI * 0.25, bars.position.y + 0.1 + cost(bestI, bestJ) * 0.95 + 0.22, bars.position.z + bestJ * 0.25);
+  }
+
+  // chip
+  const onChip = ch === 6;
+  chip.visible = onChip;
+  [heart, can, header].forEach(o => o.visible = !onChip);
+  if (onChip) { twin.visible = false; twinCore.visible = false; twinPath.visible = false; }
+  scene.children.filter(o => o.isMesh && o.geometry && o.geometry.type === "TubeGeometry" && o !== twinPath).forEach(o => o.visible = !onChip);
+  if (onChip) {
+    chip.rotation.y = CAPTURE ? 0.5 + clock * 0.15 : chip.rotation.y + dt * 0.12;
+    chip.updateMatrixWorld(true);
+    const cyc = ((clock - chStart) % 3.2) / 3.2;                           // one decision cycle
+    const path = [blocks.io.m, blocks.sram.m, blocks.cpu.m, blocks.flash.m, blocks.cpu.m, blocks.io.m].map(m => m.position.clone().add(new THREE.Vector3(0, 0.12, 0)));
+    chipPackets.forEach((p, i) => {
+      const u = (cyc * 5 - i * 0.12); const s = Math.floor(u), f = u - s;
+      p.visible = u > 0 && s < 5;
+      if (p.visible) p.position.copy(path[s]).lerp(path[s + 1], f).applyMatrix4(chip.matrixWorld);
+    });
+    const tested = Math.min(15, Math.floor(Math.max(0, cyc - 0.35) / 0.5 * 15));
+    rollouts.forEach((r, i) => { const on = i < tested; r.scale.y = on ? 0.3 + 0.5 * (0.5 + 0.5 * Math.sin(i * 2.1)) : 0.02; r.position.y = 0.3 + r.scale.y / 2; r.material.color.setHex(on && i === 7 && tested === 15 ? C.gold : C.blue); });
+    Object.values(blocks).forEach((b, k) => b.m.material.emissiveIntensity = 0.2 + 0.5 * Math.max(0, Math.sin((cyc * 5 - k) * Math.PI)));
+    document.getElementById("h-ins").textContent = Math.round(42312 * Math.min(1, cyc / 0.9)).toLocaleString();
+    document.getElementById("h-t").textContent = (4.95 * Math.min(1, cyc / 0.9)).toFixed(2) + " ms";
+    document.getElementById("h-c").textContent = `${tested} / 15`;
+  } else chipPackets.forEach(p => p.visible = false);
+
+  // labels
+  labels.forEach(L => {
+    const show = L.chapters.includes(ch) && L.obj.visible !== false;
+    const v = new THREE.Vector3(); L.obj.getWorldPosition(v); v.add(L.offset); v.project(camera);
+    L.el.style.opacity = show && v.z < 1 ? 1 : 0;
+    L.el.style.left = ((v.x + 1) / 2 * innerWidth) + "px"; L.el.style.top = ((1 - v.y) / 2 * innerHeight) + "px";
+  });
+  controls.update();
+}
+
+go(ch, false);
+if (CAPTURE) chStart = 0;
+if (CAPTURE) { document.getElementById("panel").style.display = P.has("nopanel") ? "none" : "block"; }
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt); renderer.render(scene, camera);
+  if (!CAPTURE) requestAnimationFrame(loop);
+}
+if (CAPTURE) {
+  for (let i = 0; i < 3; i++) update(0);
+  renderer.render(scene, camera);
+  const img = new Image(); img.src = renderer.domElement.toDataURL("image/png");
+  img.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:0"; stage.appendChild(img);
+  document.title = "READY";
+}
+else requestAnimationFrame(loop);
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>
+</body>
+</html>
