@@ -1,0 +1,30 @@
+# ---- never publish (unpublished paper + private notes) ----
+paper/
+paper_assets/draft/
+paper_assets/compendium/
+paper_assets/RESULTS_FOR_DRAFT.md
+paper_assets/references_found.md
+paper_assets/v1_archive/
+SESSION_HANDOFF.md
+# ---- public datasets: download them yourself under their licences ----
+data/
+# ---- environments, caches, build products ----
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.aux
+*.log
+*.out
+*.toc
+*.blg
+*.bbl
+embedded/*.elf
+embedded/*.o
+embedded/qemu_run*.log
+runs/latest
+runs/_invalid_presim_v2/
+runs/pacebench_status/
+runs_*.log
+*_backup.py
+*.tmp

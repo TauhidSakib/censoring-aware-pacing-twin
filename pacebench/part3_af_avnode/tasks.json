@@ -1,0 +1,9 @@
+{
+ "features": "history of 8 consecutive usable AF RR intervals: [RR(n-1), RR(n-2), mean8, SD8]; target RR(n)",
+ "usable_rule": "consecutive beats inside (AFIB, both AV-conducted, 0.25 < RR < 2.5 s, >= 2000 usable RR",
+ "T1": "chronological: first 50% of a patient's usable AF beats -> train (last 20% of that = validation), second 50% -> test",
+ "T2": "unseen regime: train on beats whose mean8 >= patient median (slower AF; last 20% = validation); test on beats with mean8 <= patient 20th percentile (fastest AF, never seen)",
+ "metrics": "test negative log-likelihood per beat (primary), MAE of predicted mean RR (ms), 90% interval coverage",
+ "caps": "train <= 15000, validation <= 4000, test <= 20000 beats per patient (random, seeded)",
+ "protocol": "LTAFDB = development set; AFDB = held-out confirmation set (pre-registered in realdata/PREREGISTRATION_AFDB.md)"
+}

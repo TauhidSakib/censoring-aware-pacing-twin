@@ -1,0 +1,3 @@
+{"ours_variant": "ours +ens3", "ours_kw": {"ens": 3}, "ours_risk": 0.0,
+ "clinical": "MVP (AVD 350 ms)",
+ "rule": "lowest mean composite over v2tune_base and v2tune_us10 (tuning cohort base 5000, calibrated simulator v2); clinical comparator = lowest composite in v2tune_clin"}

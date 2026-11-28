@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PaceBench build monitor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+.viz-root { color-scheme: light; --s0:#f6f6f4; --s1:#ffffff; --bd:#e4e4e0; --t1:#191919; --t2:#666666; --grid:#ececec;
+  --blue:#257de0; --orange:#f47230; --good:#0a7d24; --warn:#a86b00; --track:#e3e3df; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { color-scheme: dark;
+  --s0:#111; --s1:#191919; --bd:#2c2c2c; --t1:#efefef; --t2:#9c9c9c; --grid:#262626; --blue:#338ced; --orange:#e76624;
+  --good:#3fbf5a; --warn:#e0a030; --track:#2f2f2d; } }
+* { box-sizing: border-box; } body { margin: 0; }
+.viz-root { background: var(--s0); color: var(--t1); min-height: 100vh; padding: 20px 24px 40px;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+h1 { font-size: 20px; margin: 0; } h2 { font-size: 14px; margin: 0 0 8px; }
+.sub { color: var(--t2); font-size: 12.5px; }
+header { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.card { background: var(--s1); border: 1px solid var(--bd); border-radius: 10px; padding: 14px 16px; }
+.badge { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--bd); }
+.done { color: var(--good); border-color: var(--good); } .run { color: var(--blue); border-color: var(--blue); }
+.pend { color: var(--t2); }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.kv div:nth-child(odd) { color: var(--t2); }
+.big { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.bar { height: 10px; background: var(--track); border-radius: 5px; overflow: hidden; margin: 8px 0; }
+.bar > div { height: 100%; background: var(--blue); border-radius: 5px; transition: width .5s; }
+pre { margin: 0; font: 11.5px/1.5 ui-monospace, Menlo, monospace; color: var(--t2); white-space: pre-wrap; max-height: 240px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+td { padding: 3px 6px; border-bottom: 1px solid var(--grid); } td:last-child { text-align: right; }
+tr.ours td { font-weight: 650; color: var(--blue); }
+</style>
+</head>
+<body><div class="viz-root">
+<header><h1>🫀 PaceBench: merged real-data benchmark, live build</h1>
+<span class="badge run" id="phase">connecting…</span><span class="sub" id="upd"></span>
+<a class="sub" href="index.html">→ experiment dashboard</a></header>
+
+<div class="card" style="margin-bottom:14px">
+  <h2>Part 1-2: real paced 12-lead ECGs (PTB-XL + MIMIC-IV-ECG): waveform download</h2>
+  <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:baseline">
+    <div><div class="sub">downloaded</div><div class="big" id="dl">–</div></div>
+    <div><div class="sub">progress</div><div class="big" id="pct">–</div></div>
+    <div><div class="sub">speed</div><div class="big" id="rate">–</div></div>
+    <div><div class="sub">time left</div><div class="big" id="eta">–</div></div>
+    <div><div class="sub">state</div><div class="big" style="font-size:18px" id="st12">–</div></div>
+  </div>
+  <div class="bar"><div id="bar" style="width:0"></div></div>
+  <div class="sub" id="meta12"></div>
+  <div id="res12" style="margin-top:8px"></div>
+</div>
+
+<div class="grid">
+  <div class="card"><h2>Part 3: real AV-node behaviour in AF <span class="badge" id="b3"></span></h2><div class="kv" id="p3"></div></div>
+  <div class="card"><h2>Part 4: clinical reference values <span class="badge" id="b4"></span></h2><div class="kv" id="p4"></div></div>
+  <div class="card"><h2>Part 5: real-anchored virtual cohort <span class="badge" id="b5"></span></h2><div class="kv" id="p5"></div>
+    <div class="sub" style="margin:8px 0 4px">Closed-loop ranking (composite, lower is better)</div><table id="rank"></table></div>
+</div>
+<div class="card"><h2>Build log</h2><pre id="log"></pre></div>
+</div>
+<script>
+const fmtT = s => s == null ? "–" : s < 60 ? Math.round(s) + "s" : s < 3600 ? Math.floor(s / 60) + "m " + Math.round(s % 60) + "s" : Math.floor(s / 3600) + "h " + Math.round((s % 3600) / 60) + "m";
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const kv = (el, pairs) => document.getElementById(el).innerHTML = pairs.map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("");
+const badge = (el, st) => { const b = document.getElementById(el); b.textContent = st; b.className = "badge " + (st === "done" ? "done" : st === "pending" ? "pend" : "run"); };
+function render(s) {
+  const p = s.parts, d = p.p12;
+  document.getElementById("phase").textContent = `${s.parts_done}/4 parts done`;
+  document.getElementById("upd").textContent = "updated " + new Date(s.updated * 1000).toLocaleTimeString();
+  const pct = d.total ? 100 * d.downloaded / d.total : 0;
+  document.getElementById("dl").textContent = d.total ? `${d.downloaded} / ${d.total}` : "–";
+  document.getElementById("pct").textContent = d.total ? pct.toFixed(0) + "%" : "–";
+  document.getElementById("rate").textContent = d.rate_per_min ? d.rate_per_min + "/min" : "–";
+  document.getElementById("eta").textContent = d.state === "done" ? "done" : fmtT(d.eta_s);
+  document.getElementById("st12").textContent = d.state;
+  document.getElementById("bar").style.width = pct + "%";
+  document.getElementById("meta12").textContent = d.total ? `${d.paced} paced ECGs among ${d.total}, from ${d.patients} different real patients (one record = one real person)` : "";
+  if (d.summary) {
+    const pd = d.summary.paced_detection, m = d.summary.mode_classification;
+    document.getElementById("res12").innerHTML = "<b>Baselines (test patients only):</b> " +
+      Object.entries(pd).map(([k, v]) => `${k}: AUROC ${v.all ? v.all.auroc.toFixed(3) : "–"}`).join(" · ") +
+      (m && m.balanced_accuracy ? ` · pacing-mode balanced accuracy ${m.balanced_accuracy.toFixed(3)}` : "");
+  }
+  badge("b3", p.p3.state); badge("b4", p.p4.state); badge("b5", p.p5.state);
+  if (p.p3.state === "done") kv("p3", [["real patients", p.p3.patients], ["usable", `${p.p3.usable} (LTAFDB ${p.p3.by_source.ltafdb}, AFDB ${p.p3.by_source.afdb})`], ["usable AF heartbeats", p.p3.af_rr.toLocaleString()]]);
+  if (p.p4.state === "done") kv("p4", [["reference values", p.p4.values], ["publications", p.p4.publications]]);
+  if (p.p5.state === "done") kv("p5", [["real patients fitted", p.p5.n], ["fit r (mean RR)", p.p5.r_mean.toFixed(3)], ["fit r (SD of RR)", p.p5.r_sd.toFixed(3)], ["mean-RR error", p.p5.mae_mean_ms.toFixed(1) + " ms"]]);
+  if (p.p5.ranking) document.getElementById("rank").innerHTML = p.p5.ranking.map(([n, v], i) => `<tr class="${n === "MPC-PINN (ours)" ? "ours" : ""}"><td>${i + 1}. ${esc(n)}</td><td>${v.toFixed(3)}</td></tr>`).join("");
+  document.getElementById("log").textContent = (s.log || []).join("\n");
+}
+async function poll() {
+  try { const r = await fetch("../runs/pacebench_status/status.json?" + Date.now()); if (r.ok) render(await r.json()); }
+  catch (e) { document.getElementById("phase").textContent = "server offline"; }
+}
+poll(); setInterval(poll, 3000);
+</script>
+</body></html>

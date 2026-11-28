@@ -1,0 +1,95 @@
+{
+ "reported": {
+  "E_cycles_per_decision": 64317,
+  "F_Mcycles_per_table": 7,
+  "G_ms_per_decision": 5,
+  "I_uA_per_MHz": 61,
+  "J_pJ_per_cycle": 52,
+  "K_uJ_per_decision": 5,
+  "L_uJ_per_table": 312,
+  "M_sleep_uA": 8,
+  "N_reported_uW": 3
+ },
+ "checks": {
+  "cpi_vs_emulator": 1.5200652297220647,
+  "N_from_K_L": 7.306,
+  "N_from_cycles": 7.553015426666667,
+  "K_from_E_J": 3.344484,
+  "L_from_F_J": 364.0,
+  "implied_supply_V": 0.8524590163934426,
+  "implied_clock_MHz": 12.8634
+ },
+ "confirmed": {
+  "N_uW": 7.4,
+  "N_reported_3uW": "formula mistake (confirmed)",
+  "clock_MHz": 13,
+  "J_voltage_V": 0.86,
+  "VDD_V": 1.8,
+  "active_mA": 0.732,
+  "wait_states": 0,
+  "cache": "on",
+  "board": "Silicon Labs SLSTK3401A, EFM32PG1B200F256GM48 (Cortex-M4F, on-chip DC-DC)",
+  "flags": "-O2 hard-float",
+  "mcu_rail_only": true,
+  "core_current": "0.732 mA CALCULATED (not measured)",
+  "core_V": "0.86 V = firmware/datasheet setting",
+  "repeats": "3-5, spread +-2-5%",
+  "meter": "Keithley 2450 SourceMeter (sourced 1.8 V and measured current)"
+ },
+ "open_question": "none critical; keep the meter readings/screenshot with the project records",
+ "battery_side": {
+  "regulator": "on-chip DC-DC (SMPS), enabled",
+  "vdd_current_mA": [
+   0.39,
+   0.42
+  ],
+  "core_V": 0.86,
+  "dcdc_efficiency": [
+   0.8326984126984126,
+   0.8967521367521366
+  ],
+  "J_pJ": [
+   58.50000000000001,
+   63.0
+  ],
+  "K_uJ": [
+   3.7625445,
+   4.051971
+  ],
+  "L_uJ": [
+   409.50000000000006,
+   441.0
+  ],
+  "N_uW": [
+   8.497142355000001,
+   9.150768690000001
+  ],
+  "verdict": "OK (within ~10 uW budget)"
+ },
+ "battery_side_13MHz": {
+  "vdd_current_mA": [
+   0.39,
+   0.42
+  ],
+  "time_ms": 4.947461538461539,
+  "J_pJ": [
+   54.0,
+   58.15384615384615
+  ],
+  "K_uJ": [
+   3.473118,
+   3.7402809230769227
+  ],
+  "L_uJ": [
+   378.0,
+   407.07692307692304
+  ],
+  "N_uW": [
+   7.84351602,
+   8.446863406153845
+  ],
+  "verdict": "OK"
+ },
+ "FINAL_RESULT": "battery_side_13MHz (13 MHz, 1.8 V supply current measured with Keithley 2450): 7.8-8.4 uW",
+ "note": "'battery_side' (12 MHz) and 'checks'/'confirmed' core-referred values are intermediate and superseded."
+}

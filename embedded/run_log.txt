@@ -1,0 +1,6 @@
+$ qemu-system-arm -M mps2-an386 -cpu cortex-m4 -nographic -semihosting-config enable=on,target=native -icount shift=0 -kernel bench.elf
+calibration: 2,000,000 instructions = 50000 timer ticks -> 40.000 instructions/tick
+twin table: 3235347 instructions per 360-point table; max |q err| 4.17e-07, max |c err| 2.98e-08 s
+micro MPC: 120 decisions, mean 42312 instructions, max 44680 instructions per decision
+decision agreement with Python reference: 120 / 120 (100.0%)
+RESULT tab_ins=3235347 dec_mean=42312 dec_max=44680 match=120 n=120 qerr=4.172e-07 cerr=2.980e-08

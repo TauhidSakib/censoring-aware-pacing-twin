@@ -1,0 +1,41 @@
+{
+ "instr_per_decision_mean": 42312,
+ "instr_per_decision_max": 44680,
+ "instr_per_table": 3235347,
+ "instr_per_update_est": 118090165.50000001,
+ "decisions_identical": "120/120",
+ "table_max_abs_err_q": 4.172e-07,
+ "table_max_abs_err_c_s": 2.98e-08,
+ "code_bytes": 2188,
+ "weights_bytes": 3212,
+ "table_ram_bytes": 2880,
+ "time_per_decision_ms_48MHz": [
+  0.8815000000000001,
+  1.3222500000000001
+ ],
+ "time_per_table_ms_48MHz": [
+  67.4030625,
+  101.10459374999999
+ ],
+ "energy_per_decision_uJ": [
+  0.42312,
+  6.3468
+ ],
+ "energy_per_update_uJ": [
+  1180.9016550000001,
+  17713.524825000004
+ ],
+ "instr_per_min": {
+  "decisions": 992216.4,
+  "tables": 3332407.41,
+  "learning": 11076857.5239
+ },
+ "power_uW_with_on_device_learning": [
+  2.5669135556500007,
+  38.50370333475
+ ],
+ "power_uW_decisions_and_tables_only": [
+  0.7207706350000002,
+  10.811559525000002
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "A1": {
+  "friedman_chi2": 1005.4239307436453,
+  "p": 1.0077855936795584e-211,
+  "k": 9,
+  "N": 600,
+  "CD": 0.49046926509211564,
+  "avg_rank": {
+   "PINN+MLP average": 3.8383333333333334,
+   "PINN wide-A + MLP average": 4.1075,
+   "MPC-MLP twin": 4.635833333333333,
+   "MPC-physics twin": 4.7316666666666665,
+   "PINN wide-A": 4.770833333333333,
+   "MPC-PINN v1": 4.829166666666667,
+   "MPC-GRU twin": 4.845,
+   "PINN wide-B": 5.066666666666666,
+   "MVP (AVD 350 ms)": 8.175
+  }
+ },
+ "A2": {
+  "PINN wide-A + MLP average": {
+   "p_better": 0.0,
+   "p_rope": 1.0,
+   "p_worse": 0.0
+  },
+  "MPC-MLP twin": {
+   "p_better": 0.0,
+   "p_rope": 1.0,
+   "p_worse": 0.0
+  },
+  "MPC-physics twin": {
+   "p_better": 0.0036666666666666666,
+   "p_rope": 0.9963333333333333,
+   "p_worse": 0.0
+  },
+  "PINN wide-A": {
+   "p_better": 0.0,
+   "p_rope": 1.0,
+   "p_worse": 0.0
+  },
+  "MPC-PINN v1": {
+   "p_better": 0.0,
+   "p_rope": 1.0,
+   "p_worse": 0.0
+  },
+  "MPC-GRU twin": {
+   "p_better": 0.0,
+   "p_rope": 1.0,
+   "p_worse": 0.0
+  },
+  "PINN wide-B": {
+   "p_better": 0.0,
+   "p_rope": 1.0,
+   "p_worse": 0.0
+  },
+  "MVP (AVD 350 ms)": {
+   "p_better": 1.0,
+   "p_rope": 0.0,
+   "p_worse": 0.0
+  }
+ },
+ "A3": {
+  "icc_patient": 0.9633812195370001
+ },
+ "A4": {
+  "heterogeneity_kruskal_p": 7.005173932426721e-05
+ },
+ "A5": {
+  "n_weightings": 100,
+  "rank1_frac": 0.85,
+  "top3_frac": 0.95,
+  "beats_mlp_frac": 1.0,
+  "beats_clinical_frac": 1.0,
+  "pareto": [
+   "MPC-PINN v1",
+   "PINN wide-A",
+   "PINN+MLP average"
+  ]
+ },
+ "A6": {
+  "W_seeds": 0.712,
+  "W_diseases": 0.4787037037037037
+ },
+ "A7": {
+  "sd_diff": 0.18383962901190215,
+  "mde_80power": 0.021516996837439725,
+  "observed": -0.03376896083361072
+ }
+}

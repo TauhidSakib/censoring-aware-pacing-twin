@@ -1,0 +1,102 @@
+{
+ "n_ecgs": 2423,
+ "n_paced": 1064,
+ "n_patients": 2361,
+ "by_source": {
+  "ptbxl": {
+   "n": 881,
+   "paced": 294
+  },
+  "mimic": {
+   "n": 1542,
+   "paced": 770
+  }
+ },
+ "mimic_full_table": {
+  "total_ecgs": 800035,
+  "paced_ecgs": 30458,
+  "paced_patients": 6299,
+  "mode_counts": {
+   "ventricular-paced": 11720,
+   "demand/other": 9814,
+   "atrial-paced": 8345,
+   "dual-paced": 579
+  }
+ },
+ "paced_detection": {
+  "logistic": {
+   "ptbxl": {
+    "n": 138,
+    "auroc": 0.9833537331701346,
+    "f1": 0.9882352941176471
+   },
+   "mimic": {
+    "n": 225,
+    "auroc": 0.8884931940487497,
+    "f1": 0.8075117370892019
+   },
+   "all": {
+    "n": 363,
+    "auroc": 0.9398091133004927,
+    "f1": 0.8590604026845637
+   }
+  },
+  "gradient_boosting": {
+   "ptbxl": {
+    "n": 138,
+    "auroc": 0.9892288861689107,
+    "f1": 0.9882352941176471
+   },
+   "mimic": {
+    "n": 225,
+    "auroc": 0.8951408673630896,
+    "f1": 0.7772511848341233
+   },
+   "all": {
+    "n": 363,
+    "auroc": 0.9469211822660099,
+    "f1": 0.8378378378378378
+   }
+  }
+ },
+ "mode_classification": {
+  "n_test": 117,
+  "balanced_accuracy": 0.4073140681003584,
+  "classes": {
+   "atrial-paced": 246,
+   "demand/other": 267,
+   "dual-paced": 13,
+   "ventricular-paced": 244
+  }
+ },
+ "mitbih_beat_level": [
+  {
+   "record": "102",
+   "paced": 2028,
+   "fusion": 56,
+   "normal": 99,
+   "other": 4
+  },
+  {
+   "record": "104",
+   "paced": 1380,
+   "fusion": 666,
+   "normal": 163,
+   "other": 20
+  },
+  {
+   "record": "107",
+   "paced": 2078,
+   "fusion": 0,
+   "normal": 0,
+   "other": 59
+  },
+  {
+   "record": "217",
+   "paced": 1542,
+   "fusion": 260,
+   "normal": 244,
+   "other": 162
+  }
+ ]
+}
