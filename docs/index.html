@@ -3,46 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PaceTwin 3D</title>
+<title>PaceTwin</title>
 <meta name="description" content="Interactive 3D explainer: a pacemaker that learns a censoring-aware digital twin of the heart, plans with MPC, and runs on an Arm Cortex-M4F.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #07090f; --panel: rgba(16, 20, 30, 0.82); --line: rgba(255,255,255,0.10); --ink: #eef2f7; --muted: #9aa4b2;
-  --blue: #4ea1ff; --cyan: #37e0d0; --red: #ff5a5f; --green: #3ddc84; --gold: #ffc24b; --violet: #a98bff;
-}
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #07090f; } }
+:root { --bg: #f4f2ed; --paper: #fbfaf7; --ink: #1f2328; --body: #3d434b; --muted: #6b717a; --rule: #dcd8cf;
+  --accent: #2f5d8a; --accent-soft: #e6edf4; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; overflow: hidden; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
+  font-family: "IBM Plex Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 #stage { position: fixed; inset: 0; }
-header { position: fixed; top: 0; left: 0; right: 0; padding: 14px 18px; display: flex; align-items: center; gap: 12px;
-  background: linear-gradient(to bottom, rgba(7,9,15,0.9), rgba(7,9,15,0)); pointer-events: none; }
-header h1 { font-size: 17px; margin: 0; font-weight: 700; letter-spacing: 0.2px; }
-header .tag { font-size: 12px; color: var(--muted); }
-header a { pointer-events: auto; margin-left: auto; color: var(--blue); font-size: 13px; text-decoration: none; }
-#panel { position: fixed; left: 16px; bottom: 16px; width: min(440px, calc(100vw - 32px)); background: var(--panel);
-  border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px; backdrop-filter: blur(10px); }
-#steps { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-#steps button { flex: 1 1 0; min-width: 34px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
-  background: transparent; color: var(--muted); font: 600 12px Inter, sans-serif; cursor: pointer; }
-#steps button.on { background: var(--blue); color: #001022; border-color: var(--blue); }
-#kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--cyan); margin-bottom: 4px; }
-#title { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
-#body { font-size: 13.5px; line-height: 1.5; color: #c9d2de; margin: 0; min-height: 84px; }
-#controls { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
-#controls button { border: 1px solid var(--line); background: rgba(255,255,255,0.04); color: var(--ink); border-radius: 8px;
-  padding: 6px 12px; font: 600 12.5px Inter, sans-serif; cursor: pointer; }
-#controls .hint { margin-left: auto; font-size: 11.5px; color: var(--muted); }
-#hud { position: fixed; right: 16px; top: 64px; width: 250px; background: var(--panel); border: 1px solid var(--line);
-  border-radius: 12px; padding: 12px 14px; font: 500 12px "JetBrains Mono", monospace; display: none; }
-#hud .row { display: flex; justify-content: space-between; margin: 3px 0; color: #c9d2de; }
-#hud .v { color: var(--gold); }
-#hud h3 { font: 700 12px Inter, sans-serif; margin: 0 0 6px; color: var(--ink); letter-spacing: 0.3px; }
-.lbl { position: fixed; font: 600 11.5px Inter, sans-serif; color: var(--ink); background: rgba(10,14,22,0.72);
-  border: 1px solid var(--line); padding: 3px 7px; border-radius: 6px; pointer-events: none; white-space: nowrap;
+#panel { position: fixed; left: 0; top: 0; bottom: 0; width: 400px; background: var(--paper); border-right: 1px solid var(--rule);
+  padding: 28px 30px 20px; display: flex; flex-direction: column; overflow-y: auto; z-index: 2; }
+.brand { border-bottom: 1px solid var(--rule); padding-bottom: 16px; margin-bottom: 14px; }
+.brand .proj { font: 600 26px/1.1 "Source Serif 4", Georgia, serif; color: var(--ink); text-decoration: none; letter-spacing: -0.2px; }
+.brand .sub { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+#steps { display: flex; flex-direction: column; margin-bottom: 16px; }
+#steps button { all: unset; cursor: pointer; display: flex; gap: 12px; align-items: baseline; padding: 5px 0; font-size: 13.5px; color: var(--muted); }
+#steps button .n { font: 500 11.5px "IBM Plex Mono", monospace; color: #9aa0a8; width: 18px; }
+#steps button:hover { color: var(--ink); }
+#steps button.on { color: var(--ink); font-weight: 600; }
+#steps button.on .n { color: var(--accent); }
+#steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fig { border-top: 1px solid var(--rule); padding-top: 14px; }
+#kicker { font: 500 11.5px "IBM Plex Mono", monospace; color: var(--accent); margin-bottom: 6px; }
+#title { font: 600 21px/1.25 "Source Serif 4", Georgia, serif; margin: 0 0 8px; color: var(--ink); }
+#body { font-size: 14.5px; line-height: 1.6; color: var(--body); margin: 0; }
+#hud { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 10px; font-size: 13px; }
+#hud h3 { font: 600 12px "IBM Plex Sans", sans-serif; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 0 0 6px; }
+#hud .row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dotted var(--rule); color: var(--body); }
+#hud .v { font: 500 12.5px "IBM Plex Mono", monospace; color: var(--ink); }
+#controls { display: flex; gap: 8px; margin-top: auto; padding-top: 18px; }
+#controls button { border: 1px solid var(--rule); background: #fff; color: var(--ink); border-radius: 4px; padding: 7px 14px;
+  font: 500 13px "IBM Plex Sans", sans-serif; cursor: pointer; }
+#controls button:hover { border-color: var(--accent); color: var(--accent); }
+.hint { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.byline { font-size: 12px; color: var(--muted); margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); }
+.byline a { color: var(--accent); text-decoration: none; }
+.lbl { position: fixed; font: 500 12px "IBM Plex Sans", sans-serif; color: var(--ink); background: rgba(251,250,247,0.92); z-index: 1;
+  border: 1px solid var(--rule); padding: 2px 7px; border-radius: 2px; pointer-events: none; white-space: nowrap;
   transform: translate(-50%, -140%); transition: opacity 0.4s; }
-@media (max-width: 640px) { #hud { top: auto; bottom: 230px; right: 16px; width: 210px; } #body { min-height: 110px; } }
+@media (max-width: 820px) {
+  #panel { top: auto; width: 100%; max-height: 48vh; border-right: 0; border-top: 1px solid var(--rule); padding: 16px; }
+  #steps { flex-direction: row; flex-wrap: wrap; gap: 4px 10px; } #steps button .t { display: none; }
+  .brand .sub, .hint { display: none; }
+}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -51,9 +57,11 @@ header a { pointer-events: auto; margin-left: auto; color: var(--blue); font-siz
 </head>
 <body>
 <div id="stage"></div>
-<header><h1>PaceTwin 3D</h1><span class="tag">a pacemaker that thinks before it paces</span>
-  <a href="https://github.com/TauhidSakib/censoring-aware-pacing-twin">View code on GitHub →</a></header>
-<div id="hud"><h3>Arm Cortex-M4F · live</h3>
+<aside id="panel">
+  <div class="brand"><a class="proj" href="https://github.com/TauhidSakib/censoring-aware-pacing-twin">PaceTwin</a><span class="sub">A pacemaker that learns a censoring-aware digital twin of the patient's heart and plans each pacing decision on it.</span></div>
+  <div id="steps" role="tablist" aria-label="Steps"></div>
+  <div class="fig"><div id="kicker"></div><h2 id="title"></h2><p id="body"></p></div>
+  <div id="hud"><h3>Arm Cortex-M4F · live</h3>
   <div class="row"><span>instructions</span><span class="v" id="h-ins">0</span></div>
   <div class="row"><span>time @ 13 MHz</span><span class="v" id="h-t">0.00 ms</span></div>
   <div class="row"><span>candidates tested</span><span class="v" id="h-c">0 / 15</span></div>
@@ -61,14 +69,10 @@ header a { pointer-events: auto; margin-left: auto; color: var(--blue); font-siz
   <div class="row"><span>twin table (SRAM)</span><span class="v">2.8 KB</span></div>
   <div class="row"><span>matches Python</span><span class="v">120 / 120</span></div>
 </div>
-<div id="panel">
-  <div id="steps"></div>
-  <div id="kicker"></div>
-  <h2 id="title"></h2>
-  <p id="body"></p>
-  <div id="controls"><button id="prev">◀ Back</button><button id="play">❚❚ Pause</button><button id="next">Next ▶</button>
-    <span class="hint">drag to rotate · scroll to zoom</span></div>
-</div>
+  <div id="controls"><button id="prev">Previous</button><button id="play">Pause</button><button id="next">Next</button></div>
+  <p class="hint">Drag to rotate, scroll to zoom, arrow keys to step through.</p>
+  <p class="byline">Md. Tauhidur Rahman Sakib · <a href="https://github.com/TauhidSakib/censoring-aware-pacing-twin">Source code</a> · <a href="https://agentsplayground.me/">agentsplayground.me</a></p>
+</aside>
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -76,7 +80,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const P = new URLSearchParams(location.search);
 const CAPTURE = P.has("capture");
-const C = { blue: 0x4ea1ff, cyan: 0x37e0d0, red: 0xff5a5f, green: 0x3ddc84, gold: 0xffc24b, violet: 0xa98bff, steel: 0x9aa4b2 };
+const C = { blue: 0x2f5d8a, cyan: 0x2a7f86, red: 0xb5443b, green: 0x3f7d4e, gold: 0xc0892b, violet: 0x5e5596, steel: 0x7c8694 };
 
 const CH = [
   { k: "1 · The problem", t: "Pacemakers follow fixed rules",
@@ -87,13 +91,13 @@ const CH = [
     cam: [-3.8, 1.6, 6.2], look: [-2.6, 0.4, 0] },
   { k: "3 · Hidden beats", t: "When the device paces first, the truth is hidden",
     b: "If the pacemaker fires before the heart's own impulse arrives, that beat's true conduction time is never seen. Green beats were observed; red beats were cut off at the AV-delay wall. Throwing them away fools a learner, so we use a censored likelihood that counts them correctly.",
-    cam: [0.9, 2.1, 6.8], look: [0.6, 1.2, 0.6] },
+    cam: [0.4, 2.1, 7.9], look: [0.5, 1.1, 0.6] },
   { k: "4 · Digital twin", t: "A tiny copy of this patient's heart",
     b: "Each sensed beat flows into a digital twin of the AV node: physiology equations plus a small neural network (803 parameters), updated every 50 beats from this patient's own data.",
     cam: [1.0, 1.4, 8.0], look: [0.2, 0.2, 0] },
   { k: "5 · Thinking before pacing", t: "Test 133 settings on the twin first",
     b: "Every 4 beats the controller (model predictive control) simulates the next beats on the twin for 19 rates × 7 AV delays = 133 settings, and scores each one for blood flow, unnecessary ventricular pacing and pulses. The best one lights up.",
-    cam: [1.6, 3.6, 9.4], look: [1.0, -1.1, 3.2] },
+    cam: [1.4, 4.4, 7.6], look: [0.6, -1.6, 2.9] },
   { k: "6 · Pacing", t: "Apply the best setting, then repeat",
     b: "The chosen rate and AV delay go back to the device, which paces only where needed and lets the heart conduct naturally when it can. The loop repeats every few beats as the patient rests, walks or exercises.",
     cam: [-1.6, 1.4, 8.6], look: [-1.8, 0.2, 0.4] },
@@ -110,20 +114,24 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x07090f);
-scene.fog = new THREE.Fog(0x07090f, 14, 30);
+scene.background = new THREE.Color(0xf4f2ed);
+scene.fog = new THREE.Fog(0xf4f2ed, 14, 30);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+function applyView() { const side = innerWidth > 820 ? 400 : 0, bottom = innerWidth > 820 ? 0 : innerHeight * 0.4;
+  camera.aspect = innerWidth / innerHeight; camera.setViewOffset(innerWidth, innerHeight, -side / 2, bottom / 2, innerWidth, innerHeight);
+  camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); }
+applyView();
 camera.position.set(...CH[0].cam);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.minDistance = 3; controls.maxDistance = 18;
-scene.add(new THREE.HemisphereLight(0xbcd7ff, 0x1a1020, 0.9));
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d3c7, 1.25));
 const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 7, 6); scene.add(key);
 const rim = new THREE.PointLight(0x4ea1ff, 30, 20); rim.position.set(-6, 2, -4); scene.add(rim);
 
 // floor grid
-const grid = new THREE.GridHelper(30, 60, 0x1b2333, 0x111725); grid.position.y = -2.2; scene.add(grid);
+const grid = new THREE.GridHelper(30, 60, 0xd3cec3, 0xe4e0d7); grid.position.y = -2.2; scene.add(grid);
 
 // ---------------------------------------------------------------- heart builder
 function makeHeart(wire) {
@@ -258,13 +266,13 @@ for (const [n, b] of Object.entries(blocks)) label(b.label, b.m, [0, 0.35, 0], [
 // ---------------------------------------------------------------- chapter state
 let ch = Number(P.get("ch") || 0), playing = !CAPTURE, chStart = 0;
 const steps = document.getElementById("steps");
-CH.forEach((c, i) => { const b = document.createElement("button"); b.textContent = i + 1; b.title = c.t; b.onclick = () => go(i, true); steps.appendChild(b); });
+CH.forEach((c, i) => { const b = document.createElement("button"); b.innerHTML = '<span class="n">' + String(i + 1).padStart(2, "0") + '</span><span class="t">' + c.k.replace(/^\d+ · /, "") + "</span>"; b.title = c.t; b.onclick = () => go(i, true); steps.appendChild(b); });
 const camFrom = new THREE.Vector3(), camTo = new THREE.Vector3(), lookFrom = new THREE.Vector3(), lookTo = new THREE.Vector3();
 let camT = 1;
 function go(i, user) {
   ch = (i + CH.length) % CH.length; chStart = clock;
   [...steps.children].forEach((b, k) => b.classList.toggle("on", k === ch));
-  document.getElementById("kicker").textContent = CH[ch].k;
+  document.getElementById("kicker").textContent = `Step ${ch + 1} of ${CH.length}`;
   document.getElementById("title").textContent = CH[ch].t;
   document.getElementById("body").textContent = CH[ch].b;
   document.getElementById("hud").style.display = ch === 6 ? "block" : "none";
@@ -274,7 +282,7 @@ function go(i, user) {
   if (user) { playing = false; setPlay(); }
 }
 const playBtn = document.getElementById("play");
-function setPlay() { playBtn.textContent = playing ? "❚❚ Pause" : "▶ Play"; }
+function setPlay() { playBtn.textContent = playing ? "Pause" : "Play"; }
 playBtn.onclick = () => { playing = !playing; chStart = clock; setPlay(); };
 document.getElementById("next").onclick = () => go(ch + 1, true);
 document.getElementById("prev").onclick = () => go(ch - 1, true);
@@ -336,7 +344,7 @@ function update(dt) {
       dummy.position.set(i * 0.25, h / 2, j * 0.25); dummy.scale.set(1, h, 1); dummy.updateMatrix();
       bars.setMatrixAt(idx, dummy.matrix);
       const isBest = i === bestI && j === bestJ && (sweep > bestI / (NR - 1) || ch === 5);
-      col.setHex(isBest ? C.gold : lit ? 0xffffff : 0).lerp(new THREE.Color(0x2b6cff), isBest || lit ? 0 : 1).lerp(new THREE.Color(0xff5a5f), isBest || lit ? 0 : Math.min(1, (c - 0.3) * 0.9));
+      col.setHex(isBest ? C.gold : lit ? 0x8a929c : C.blue).lerp(new THREE.Color(0xd8cdbb), isBest || lit ? 0 : Math.min(1, Math.max(0, (c - 0.1) * 0.55)));
       bars.setColorAt(idx, col);
     }
     bars.instanceMatrix.needsUpdate = true; bars.instanceColor.needsUpdate = true;
@@ -394,7 +402,7 @@ if (CAPTURE) {
   document.title = "READY";
 }
 else requestAnimationFrame(loop);
-addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener("resize", applyView);
 </script>
 </body>
 </html>
