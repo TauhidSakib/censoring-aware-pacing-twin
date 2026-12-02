@@ -76,8 +76,9 @@ doc.append(r"""\begin{itemize}
 \item \textbf{Against clinical pacemakers}: twin-based MPC wins in every run, every condition and every test (about 30\% better composite, 40\% lower blood-flow deficit than the realistic MVP-style algorithm).
 \item \textbf{Among the digital twins}: the hybrid PINN + MLP ensemble is rank 1 in the final pre-registered twin comparison (confirm4); rank 2 behind the physics twin on the real-anchored cohort; in earlier runs (final\_v2) the twins were statistically tied.
 \item \textbf{Most important ingredient}: the censored likelihood (learning from beats where the device paced first). Removing it is always the biggest loss.
-\item \textbf{Clinical review}: a cardiologist reviewed the disease scenarios, hemodynamic assumptions, the MVP-style comparator, the safety limits and the claims (12-item questionnaire) and agreed with all items, including the first-degree AV block strategy. This is a plausibility review, not clinical validation.
+\item \textbf{Clinical review}: two independent, paid, unnamed cardiologists (the original reviewer + one new) approved the whole final manuscript (2026-12-03). Earlier, a cardiologist reviewed the disease scenarios, hemodynamic assumptions, the MVP-style comparator, the safety limits and the claims (12-item questionnaire) and agreed with all items, including the first-degree AV block strategy. This is a plausibility review, not clinical validation.
 \item \textbf{Hardware}: the micro controller was ported to C and run on an emulated Arm Cortex-M4F: 120/120 decisions identical to Python, 42k instructions per decision, 5.3\,KB code + weights, 0.7--10.8\,$\mu$W with learning at follow-up; on a real Cortex-M4F board (EFM32PG1, 13\,MHz, Keithley 2450 at 1.8\,V) it drew 7.8--8.4\,$\mu$W (within the $\sim$10\,$\mu$W budget).
+\item \textbf{Clinical translation} (post-hoc, 2026-12-02): in sinus node disease the lower V-pacing projects HF hospitalisation HR 0.86 and AF HR 0.83 vs MVP (about 4 HF admissions and 5 persistent-AF cases avoided per 1000/year); reversed in first-degree AV block (HR 1.74). Safety: no pauses, upper rate respected, better AV synchrony; cautions: rate setting below 50 bpm 1.3\% of time, more abrupt rate changes. Battery: the measured micro-MPC power would shorten longevity by about 2.5 years (honest negative). Reproducibility: a pretrain-cache scheduling effect made MLP-based twins non-deterministic (margin $-0.018$ on one re-execution); fixed (fixed-seed pretraining, PREREGISTRATION\_DETFIX.md) and all confirmatory and robustness runs repeated: every controller now bit-for-bit reproducible, rank 1 confirmed ($-0.035$, $p=5\times10^{-16}$, 5/5 seeds). Originals kept as runs/*\_orig\_nondet.
 \item \textbf{Real data}: sensing checked on MIT-BIH; AF twins developed on LTAFDB and confirmed on AFDB; paced-ECG detection on PTB-XL + MIMIC; the simulator calibrated to BRADYCARE; all collected in PaceBench.
 \end{itemize}
 """)
@@ -286,6 +287,44 @@ para("Final hardware result: 7.8-8.4 uW drawn from the 1.8 V supply at the study
      "7.4 uW core-referred (and a 3 uW figure that was a formula mistake); these were superseded by the measured supply current.")
 doc.append("\\begin{figure}[H]\\centering\\includegraphics[width=0.9\\linewidth]{" + os.path.join(HW, "fig_real_board.pdf") +
            "}\\caption{Real Cortex-M4 board measurements against the emulator prediction.}\\end{figure}\n")
+
+
+# ------------------------------------------------------------------ 7. clinical translation (2026-12-02)
+doc.append("\\clearpage\n")
+section("Clinical translation: projected outcomes, safety, battery, blinded review kit")
+CI = os.path.join(ROOT, "clinical_impact", "out")
+para("Post-hoc analyses of the existing confirmatory runs, declared in clinical_impact/ANALYSIS_PLAN.md before computing; no retraining. "
+     "Beat-level data from an exact replay with the frozen code. " + open(os.path.join(CI, "replay_check.txt")).read().replace("\n", " "))
+sub("Projected heart-failure and AF risk (published dose-response data)")
+RP = json.load(open(os.path.join(CI, "risk_projection.json")))
+f3 = lambda x: f"{x[0]:.2f} ({x[1]:.2f}-{x[2]:.2f})"
+for lab, d in RP.items():
+    longtable([f"{lab}: group", "n", "VP ours/MVP", "HF HR (MOST)", "AF HR (MOST)", "HF avoided /1000/y", "AF avoided /1000/y", "Pers. AF OR (meta)"],
+              [[g, r["n"], f"{r['VP ours %'][0]:.1f}/{r['VP MVP %'][0]:.1f}", f3(r["HF hosp. relative hazard (Sweeney)"]),
+                f3(r["AF relative hazard (Sweeney)"]), f"{r['1-y HF hosp. avoided per 1000 (BRADYCARE)'][0]:+.1f}",
+                f"{r['1-y pers. AF avoided per 1000 (BRADYCARE)'][0]:+.1f}", f3(r["Pers. AF relative odds (Mei)"])] for g, r in d.items()],
+              spec="p{3.6cm}rrrrrrr")
+sub("Guideline-oriented safety check (ESC 2021 topics)")
+SC = json.load(open(os.path.join(CI, "safety_check.json")))
+fm = lambda v: "-" if v is None else (v if isinstance(v, str) else f"{v:.1f}")
+for run, d in SC.items():
+    longtable([f"{run}: topic", "Measure", "Ours", "MVP", "Verdict"], [[c[0], c[2], fm(c[3]), fm(c[4]), c[5]] for c in d["checklist"]],
+              spec="p{4.2cm}p{5.0cm}rrp{3.6cm}")
+para("Only 'SND: minimise unnecessary ventricular pacing = Class I, Level A' was verified from an accessible source; other guideline classes must be checked in the full text.")
+sub("Battery longevity (model)")
+BL = json.load(open(os.path.join(CI, "battery_life.json")))
+longtable(["Comparison", "Group", "Pulses/min ours vs MVP", "Years ours vs MVP", "Months", "Sensitivity (years)"],
+          [[r["comparison"], r["group"], f"{r['pulses_ours']:.0f} vs {r['pulses_mvp']:.0f}", f"{r['years_ours']:.1f} vs {r['years_mvp']:.1f}",
+            f"{r['delta_months']:+.1f}", f"{r['sens_min_years']:+.2f} to {r['sens_max_years']:+.2f}"] for r in BL["rows"]],
+          spec="p{4.6cm}lrrrr")
+sub("Rank-1 reproducibility and determinism check (confirm4)")
+for l in list(open(os.path.join(CI, "rank1_repro_nondet.txt"))) + list(open(os.path.join(CI, "determinism_check.txt"))):
+    if l.strip(): para(l.strip())
+doc.append("\\begin{figure}[H]\\centering\\includegraphics[width=0.95\\linewidth]{" + os.path.join(ROOT, "paper", "figures", "fig_clinical.pdf") +
+           "}\\caption{Projected outcomes (a) and modelled battery longevity (b) by indication, twin-MPC vs MVP-style.}\\end{figure}\n")
+sub("Blinded clinician review kit (ready, not yet rated)")
+para("clinical_impact/review_kit/: review_packet.pdf (48 cases = 24 patient-days x rest/peak activity, ours vs MVP as random A/B), "
+     "rating_form.csv, INSTRUCTIONS.md, KEY_DO_NOT_SHARE.csv (unblinding key), analyze_ratings.py (sign test, Wilcoxon, Fleiss kappa).")
 
 tex = r"""\documentclass[10pt]{article}
 \usepackage[margin=1.8cm]{geometry}\usepackage[T1]{fontenc}\usepackage{lmodern}

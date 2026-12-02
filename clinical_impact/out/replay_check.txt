@@ -1,0 +1,4 @@
+Replay reproducibility check (replayed composite vs stored composite of the original run)
+final_v2: 4200 patient-days, exact matches (|diff|<1e-9): 4200, max |diff| = 0.00e+00
+confirm4: 2400 patient-days, exact matches (|diff|<1e-9): 2400, max |diff| = 0.00e+00
+realanchored: 828 patient-days, exact matches (|diff|<1e-9): 828, max |diff| = 0.00e+00

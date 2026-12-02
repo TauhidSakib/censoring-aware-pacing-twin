@@ -1,0 +1,8 @@
+Determinism check (fixed code): independent replay in a different job order vs the official deterministic runs
+confirm4      MPC-physics twin       600/600 exact, max |diff| 0.0e+00
+confirm4      MPC-MLP twin           600/600 exact, max |diff| 0.0e+00
+confirm4      PINN+MLP average       600/600 exact, max |diff| 0.0e+00
+confirm4      MVP (AVD 350 ms)       600/600 exact, max |diff| 0.0e+00
+realanchored  MPC-PINN (ours)        276/276 exact, max |diff| 0.0e+00
+realanchored  MVP (AVD 350 ms)       276/276 exact, max |diff| 0.0e+00
+realanchored  DDDR+AVsearch          276/276 exact, max |diff| 0.0e+00

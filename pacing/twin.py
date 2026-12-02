@@ -257,6 +257,21 @@ class SinusTwin:
 # Twin wrapper: online learning + lookup table for the MPC
 # --------------------------------------------------------------------------
 _PRETRAIN_CACHE = {}
+PRETRAIN_SEED = 20261202
+
+
+def _fixed_init(model):
+    """Deterministic pretraining start (fix 2026-12-02): the cached population pretraining must not depend on which
+    patient a worker process happened to see first. Re-initialise a copy of the model with a fixed seed, without
+    touching the global torch RNG stream."""
+    import copy
+    m = copy.deepcopy(model)
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(PRETRAIN_SEED)
+        for mod in m.modules():
+            if mod is not m and hasattr(mod, "reset_parameters"):
+                mod.reset_parameters()
+    return m
 
 
 def _pretrain_to_population(model, key):
@@ -264,6 +279,7 @@ def _pretrain_to_population(model, key):
     if key in _PRETRAIN_CACHE:
         model.load_state_dict(_PRETRAIN_CACHE[key])
         return
+    target, model = model, _fixed_init(model)
     ref = Physics()
     gen = torch.Generator().manual_seed(0)
     opt = torch.optim.Adam(model.parameters(), lr=0.01)
@@ -280,6 +296,7 @@ def _pretrain_to_population(model, key):
         loss.backward()
         opt.step()
     _PRETRAIN_CACHE[key] = {k: v.clone() for k, v in model.state_dict().items()}
+    target.load_state_dict(_PRETRAIN_CACHE[key])
 
 
 class Twin:
@@ -463,6 +480,7 @@ def _pretrain_gru(model):
     if "gru" in _PRETRAIN_CACHE:
         model.load_state_dict(_PRETRAIN_CACHE["gru"])
         return
+    target, model = model, _fixed_init(model)
     ref = Physics()
     gen = torch.Generator().manual_seed(0)
     opt = torch.optim.Adam(model.parameters(), lr=0.01)
@@ -480,3 +498,4 @@ def _pretrain_gru(model):
         loss.backward()
         opt.step()
     _PRETRAIN_CACHE["gru"] = {k: v.clone() for k, v in model.state_dict().items()}
+    target.load_state_dict(_PRETRAIN_CACHE["gru"])

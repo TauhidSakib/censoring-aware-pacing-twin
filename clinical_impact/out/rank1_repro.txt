@@ -1,0 +1,9 @@
+Rank-1 reproducibility (confirm4): PINN+MLP average minus comparator, composite (negative = ours better)
+
+vs MPC-MLP twin       original run        n=600 diff -0.0338 (95% CI -0.0492 to -0.0192), p=1.7e-11, seeds better 5/5
+vs MPC-MLP twin       independent replay  n=600 diff -0.0184 (95% CI -0.0347 to -0.0032), p=1.4e-07, seeds better 5/5
+vs MPC-physics twin   original run        n=600 diff -0.0409 (95% CI -0.0583 to -0.0242), p=4.8e-07, seeds better 5/5
+vs MPC-physics twin   independent replay  n=600 diff -0.0367 (95% CI -0.0553 to -0.0181), p=3.9e-06, seeds better 5/5
+run-to-run noise PINN+MLP average  : mean +0.0042, SD per patient-day 0.1239, exact 99/600
+run-to-run noise MPC-MLP twin      : mean -0.0111, SD per patient-day 0.1690, exact 37/600
+run-to-run noise MPC-physics twin  : mean +0.0000, SD per patient-day 0.0000, exact 600/600

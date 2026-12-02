@@ -41,3 +41,10 @@ embedded/report/*.tex
 pacebench/**/fig_*
 *.png
 !docs/**/pacetwin_*.png
+# ---- clinical-impact: never publish the blinding key or review packet; beat logs are large ----
+clinical_impact/review_kit/KEY_DO_NOT_SHARE.csv
+clinical_impact/review_kit/review_packet.pdf
+clinical_impact/review_kit/rating_form.csv
+clinical_impact/out/beats/
+clinical_impact/*.log
+build_compendium_before_clinical.py
