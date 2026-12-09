@@ -1,0 +1,10 @@
+[Prop1 seed 0] naive mean 168.2 ms, SD 24.1 ms
+[Prop1 seed 1] naive mean 168.1 ms, SD 24.1 ms
+[Prop1 seed 2] naive mean 168.1 ms, SD 24.1 ms
+[Prop1 theory] mean 168.1 ms, SD 24.1 ms
+[Prop2 sensed->150 seed 0] censored MLE q=0.794 c=199.4 ms sigma=39.6 ms; sensed mean 186.5 ms; sensed frac 0.44
+[Prop2 sensed->150 seed 1] censored MLE q=0.798 c=199.9 ms sigma=40.2 ms; sensed mean 186.5 ms; sensed frac 0.44
+[Prop2 sensed->150 seed 2] censored MLE q=0.795 c=199.2 ms sigma=39.6 ms; sensed mean 186.3 ms; sensed frac 0.44
+[Prop2 sensed->250 seed 0] censored MLE q=0.800 c=199.7 ms sigma=39.8 ms; sensed mean 174.5 ms; sensed frac 0.23
+[Prop2 sensed->250 seed 1] censored MLE q=0.802 c=200.3 ms sigma=40.3 ms; sensed mean 174.4 ms; sensed frac 0.23
+[Prop2 sensed->250 seed 2] censored MLE q=0.802 c=200.3 ms sigma=40.1 ms; sensed mean 174.9 ms; sensed frac 0.23

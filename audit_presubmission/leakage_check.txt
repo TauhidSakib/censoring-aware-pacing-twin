@@ -1,0 +1,24 @@
+[Part1] 2423 ECGs, 2361 patients, 45 patients with >1 ECG; patients in >1 split: 0; duplicate records: 0
+        train: 1700 ECGs, 1655 patients
+        val: 360 ECGs, 354 patients
+        test: 363 ECGs, 352 patients
+[Part3] records by (source, usable): {('ltafdb', 'True'): 73, ('ltafdb', 'False'): 11, ('afdb', 'False'): 6, ('afdb', 'True'): 19}; patient_id unique: True
+        identical (mean RR, n) fingerprints shared by LTAFDB and AFDB: 0
+[Sim]   seed-set overlaps between cohorts: none (offset per cohort <= 5*101+19 = 524 < 10007)
+[Runs]  runs that contain confirmation seeds (19-31), first-write time of results.jsonl:
+        confirm4                     seeds [27, 28, 29, 30, 31]  dir created 2026-12-02 05:03
+        confirm4_orig_nondet         seeds [27, 28, 29, 30, 31]  dir created 2026-11-26 19:59
+        final_v2                     seeds [19, 20, 21, 22, 23]  dir created 2026-12-02 05:56
+        final_v2_orig_nondet         seeds [19, 20, 21, 22, 23]  dir created 2026-11-26 16:04
+        rob_v2_base                  seeds [24, 25, 26]  dir created 2026-12-02 07:09
+        rob_v2_base_orig_nondet      seeds [24, 25, 26]  dir created 2026-11-26 17:05
+        rob_v2_drift                 seeds [24, 25, 26]  dir created 2026-12-02 06:59
+        rob_v2_drift_orig_nondet     seeds [24, 25, 26]  dir created 2026-11-26 16:56
+        rob_v2_us10                  seeds [24, 25, 26]  dir created 2026-12-02 06:38
+        rob_v2_us10_orig_nondet      seeds [24, 25, 26]  dir created 2026-11-26 16:38
+        rob_v2_us30                  seeds [24, 25, 26]  dir created 2026-12-02 06:48
+        rob_v2_us30_orig_nondet      seeds [24, 25, 26]  dir created 2026-11-26 16:47
+        PREREGISTRATION_V2.md: 2026-11-26 16:04
+        PREREGISTRATION_TRY4.md: 2026-11-26 19:56
+        PREREGISTRATION_DETFIX.md: 2026-12-03 05:50
+[Pretrain] NN twins are pretrained on synthetic draws from the population physics prior (torch seed 0), no patient data.

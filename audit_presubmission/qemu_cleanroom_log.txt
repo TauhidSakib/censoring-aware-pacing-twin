@@ -1,0 +1,32 @@
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard -O2 -ffunction-sections -fdata-sections -T link.ld --specs=rdimon.specs -Wl,--gc-sections -o bench.elf startup.c bench.c micro_mpc.c -lm
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard -O2 -ffunction-sections -fdata-sections -c -o deploy.o micro_mpc.c
+DEC 93 ins=43160 nc=15 k=1 kref=1
+DEC 94 ins=43520 nc=15 k=5 kref=5
+DEC 95 ins=42960 nc=15 k=13 kref=13
+DEC 96 ins=43880 nc=15 k=4 kref=4
+DEC 97 ins=44040 nc=15 k=4 kref=4
+DEC 98 ins=43040 nc=15 k=14 kref=14
+DEC 99 ins=43360 nc=15 k=14 kref=14
+DEC 100 ins=42560 nc=15 k=13 kref=13
+DEC 101 ins=42520 nc=15 k=7 kref=7
+DEC 102 ins=41880 nc=15 k=7 kref=7
+DEC 103 ins=42200 nc=15 k=1 kref=1
+DEC 104 ins=42240 nc=15 k=7 kref=7
+DEC 105 ins=42200 nc=15 k=4 kref=4
+DEC 106 ins=42120 nc=15 k=7 kref=7
+DEC 107 ins=41880 nc=15 k=7 kref=7
+DEC 108 ins=42080 nc=15 k=4 kref=4
+DEC 109 ins=42080 nc=15 k=7 kref=7
+DEC 110 ins=41880 nc=15 k=4 kref=4
+DEC 111 ins=42040 nc=15 k=10 kref=10
+DEC 112 ins=42280 nc=15 k=7 kref=7
+DEC 113 ins=42160 nc=15 k=4 kref=4
+DEC 114 ins=42200 nc=15 k=9 kref=9
+DEC 115 ins=41600 nc=15 k=7 kref=7
+DEC 116 ins=42040 nc=15 k=7 kref=7
+DEC 117 ins=41960 nc=15 k=4 kref=4
+DEC 118 ins=41800 nc=15 k=11 kref=11
+DEC 119 ins=41800 nc=15 k=7 kref=7
+micro MPC: 120 decisions, mean 42313 instructions, max 44680 instructions per decision
+decision agreement with Python reference: 120 / 120 (100.0%)
+RESULT tab_ins=3235347 dec_mean=42313 dec_max=44680 match=120 n=120 qerr=4.172e-07 cerr=2.980e-08

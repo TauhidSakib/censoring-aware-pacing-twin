@@ -1,5 +1,6 @@
 # ---- never publish (unpublished paper + private notes) ----
 paper/
+paper_bspc/
 paper_assets/draft/
 paper_assets/compendium/
 paper_assets/RESULTS_FOR_DRAFT.md
@@ -48,3 +49,11 @@ clinical_impact/review_kit/rating_form.csv
 clinical_impact/out/beats/
 clinical_impact/*.log
 build_compendium_before_clinical.py
+
+# pre-submission audit: report quotes the unpublished manuscript
+audit_presubmission/AUDIT_REPORT.md
+# figure gallery: publish scripts only (no images, assets or backups)
+figure_gallery/*
+!figure_gallery/src/
+figure_gallery/src/*_before_*.py
+figure_gallery/src/__pycache__/

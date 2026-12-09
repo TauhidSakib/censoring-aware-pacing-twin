@@ -1,0 +1,88 @@
+audit_presubmission/recompute_tables.py:13: RuntimeWarning: Mean of empty slice
+  def mean(d, c, k): return float(np.nanmean([r[k] for r in d[c].values()]))
+== Table 1 (final_v2, 600 patient-days) ==
+  Oracle MPC                       def=0.045 VP=45.9 pulses=100 comp=2.20 CVaR10=5.09 pauses=0 brier=nan
+  MPC-MLP twin                     def=0.052 VP=51.0 pulses=118 comp=2.54 CVaR10=5.67 pauses=0 brier=0.040
+  MPC-PINN v1                      def=0.053 VP=51.4 pulses=113 comp=2.55 CVaR10=5.73 pauses=0 brier=0.047
+  MPC-PINN (ours) w/o ensemble     def=0.053 VP=51.4 pulses=113 comp=2.55 CVaR10=5.73 pauses=0 brier=0.047
+  MPC-PINN (ours)                  def=0.053 VP=51.3 pulses=113 comp=2.56 CVaR10=5.72 pauses=0 brier=0.047
+  MPC-physics twin                 def=0.053 VP=52.3 pulses=114 comp=2.56 CVaR10=5.75 pauses=0 brier=0.048
+  MPC-GRU twin                     def=0.052 VP=53.3 pulses=122 comp=2.58 CVaR10=5.73 pauses=0 brier=0.042
+  MPC-MLP twin +robust             def=0.052 VP=56.7 pulses=125 comp=2.63 CVaR10=5.79 pauses=0 brier=0.039
+  MPC-PINN no-censoring            def=0.083 VP=50.5 pulses=100 comp=3.40 CVaR10=7.89 pauses=0 brier=0.245
+  Micro MPC-PINN (ours)            def=0.082 VP=53.7 pulses=109 comp=3.42 CVaR10=7.25 pauses=0 brier=0.207
+  Micro MPC-MLP                    def=0.083 VP=53.5 pulses=108 comp=3.45 CVaR10=7.26 pauses=0 brier=0.201
+  Micro MPC-physics                def=0.089 VP=53.1 pulses=104 comp=3.61 CVaR10=7.73 pauses=0 brier=0.243
+  MVP (AVD 350 ms)                 def=0.089 VP=56.8 pulses=99 comp=3.62 CVaR10=6.85 pauses=0 brier=nan
+  MVP (AVD 400 ms)                 def=0.091 VP=56.5 pulses=98 comp=3.68 CVaR10=6.93 pauses=0 brier=nan
+  DDDR+AVsearch                    def=0.088 VP=67.4 pulses=109 comp=3.75 CVaR10=6.96 pauses=0 brier=nan
+  MPC-population                   def=0.101 VP=52.4 pulses=106 comp=3.98 CVaR10=8.26 pauses=0 brier=0.314
+  PID                              def=0.092 VP=89.1 pulses=118 comp=4.13 CVaR10=7.49 pauses=0 brier=nan
+  DDDR                             def=0.096 VP=93.3 pulses=132 comp=4.34 CVaR10=7.60 pauses=0 brier=nan
+  DDD (AVD 180 ms)                 def=0.132 VP=61.2 pulses=71 comp=4.87 CVaR10=9.63 pauses=0 brier=nan
+  DDD                              def=0.141 VP=81.2 pulses=85 comp=5.37 CVaR10=10.93 pauses=0 brier=nan
+  VVI                              def=0.246 VP=42.9 pulses=29 comp=7.91 CVaR10=13.35 pauses=0 brier=nan
+  MPC-PINN (ours) - MVP                         n=600 diff=-1.068 CI[-1.137,-1.000] p=5.7e-89 cliff=+0.36 seeds=5/5 frac>0=0.09
+  MPC-PINN (ours) w/o ensemble - MVP            n=600 diff=-1.072 CI[-1.137,-1.005] p=4.6e-90 cliff=+0.36 seeds=5/5 frac>0=0.09
+  MPC-physics twin - MVP                        n=600 diff=-1.062 CI[-1.129,-0.994] p=9.1e-90 cliff=+0.36 seeds=5/5 frac>0=0.09
+  MPC-MLP twin - MVP                            n=600 diff=-1.085 CI[-1.152,-1.019] p=2.7e-91 cliff=+0.37 seeds=5/5 frac>0=0.07
+  MPC-GRU twin - MVP                            n=600 diff=-1.049 CI[-1.118,-0.982] p=1.9e-89 cliff=+0.36 seeds=5/5 frac>0=0.09
+  MPC-PINN no-censoring - MVP                   n=600 diff=-0.225 CI[-0.338,-0.115] p=0.00013 cliff=+0.12 seeds=5/5 frac>0=0.40
+  Micro MPC-PINN (ours) - MVP                   n=600 diff=-0.204 CI[-0.290,-0.119] p=0.0003 cliff=+0.08 seeds=5/5 frac>0=0.46
+  Micro MPC-MLP - MVP                           n=600 diff=-0.175 CI[-0.260,-0.090] p=0.0028 cliff=+0.07 seeds=5/5 frac>0=0.47
+  MPC-population - MVP                          n=600 diff=+0.360 CI[+0.254,+0.470] p=1e-10 cliff=-0.05 seeds=5/5 frac>0=0.60
+  Oracle MPC - MVP                              n=600 diff=-1.422 CI[-1.495,-1.350] p=3.4e-99 cliff=+0.49 seeds=5/5 frac>0=0.01
+  no-censoring - ours(ens)                      n=600 diff=+0.843 CI[+0.751,+0.934] p=2.2e-70 cliff=-0.19 seeds=5/5 frac>0=0.77
+  no-censoring - hybrid single                  n=600 diff=+0.846 CI[+0.758,+0.936] p=1.5e-70 cliff=-0.19 seeds=5/5 frac>0=0.81
+  population - ours(ens)                        n=600 diff=+1.428 CI[+1.346,+1.514] p=6.8e-98 cliff=-0.36 seeds=5/5 frac>0=0.98
+  micro PINN - micro physics                    n=600 diff=-0.191 CI[-0.216,-0.166] p=3.2e-64 cliff=+0.04 seeds=5/5 frac>0=0.20
+  micro PINN - micro MLP                        n=600 diff=-0.029 CI[-0.047,-0.010] p=2.7e-10 cliff=+0.01 seeds=5/5 frac>0=0.36
+  EARLY ours - physics                          n=600 diff=-0.066 CI[-0.088,-0.045] p=1.9e-06 cliff=+0.02 seeds=5/5 frac>0=0.34
+  EARLY hybrid single - physics                 n=600 diff=-0.072 CI[-0.094,-0.050] p=4.2e-07 cliff=+0.03 seeds=5/5 frac>0=0.33
+  TOST ours vs MPC-physics twin: p=3.5e-71
+  TOST ours vs MPC-MLP twin: p=1.6e-50
+  TOST ours vs MPC-GRU twin: p=3.8e-43
+  per-disease V-paced (ours vs MVP):
+    SND        1.1 vs  10.3  (n=100)
+    AVB1      84.7 vs  41.0  (n=100)
+    CHB      100.0 vs 100.0  (n=100)
+    BTS_AF    13.2 vs  32.7  (n=100)
+  diseases present: ['AVB1', 'BTS_AF', 'CHB', 'MobitzI', 'MobitzII', 'SND']
+== Table 2 (confirm4) ==
+  Oracle MPC                   comp=2.288 def=0.0481 VP=44.8 rank(all 10)=1.92
+  PINN+MLP average             comp=2.627 def=0.0557 VP=49.8 rank(all 10)=4.67
+  PINN wide-A + MLP average    comp=2.632 def=0.0558 VP=50.0 rank(all 10)=4.76
+  MPC-MLP twin                 comp=2.661 def=0.0562 VP=50.6 rank(all 10)=5.56
+  PINN wide-A                  comp=2.662 def=0.0570 VP=50.2 rank(all 10)=5.70
+  MPC-PINN v1                  comp=2.665 def=0.0572 VP=50.2 rank(all 10)=5.76
+  PINN wide-B                  comp=2.668 def=0.0571 VP=50.4 rank(all 10)=6.00
+  MPC-physics twin             comp=2.679 def=0.0568 VP=51.8 rank(all 10)=5.62
+  MPC-GRU twin                 comp=2.708 def=0.0563 VP=52.9 rank(all 10)=5.83
+  MVP (AVD 350 ms)             comp=3.725 def=0.0923 VP=56.4 rank(all 10)=9.18
+  ranks excl. oracle: {'MPC-GRU twin': 4.91, 'MPC-MLP twin': 4.67, 'MPC-PINN v1': 4.87, 'MPC-physics twin': 4.73, 'MVP (AVD 350 ms)': 8.19, 'PINN wide-A': 4.82, 'PINN wide-A + MLP average': 3.88, 'PINN wide-B': 5.11, 'PINN+MLP average': 3.8}
+  Friedman (9 ctrls, excl oracle) chi2=1053 p=5e-222
+  Nemenyi CD (q0.05=3.102 for k=9) = 0.49
+  ens - MLP (two-sided)                         n=600 diff=-0.035 CI[-0.050,-0.020] p=9.4e-16 cliff=+0.02 seeds=5/5 frac>0=0.33
+    one-sided p=4.7e-16
+  ens - physics                                 n=600 diff=-0.052 CI[-0.069,-0.036] p=1.4e-07 cliff=+0.02 seeds=5/5 frac>0=0.41
+  wideA+MLP - ens                               n=600 diff=+0.005 CI[-0.002,+0.013] p=0.25 cliff=-0.00 seeds=3/5 frac>0=0.38
+== Table robust (rob_v2_*) ==
+  base   MVP (AVD 350 m=3.44 physics twin=2.48 MLP twin=2.46 GRU twin=2.52 PINN (ours)=2.47 n=180
+  us10   MVP (AVD 350 m=3.48 physics twin=2.68 MLP twin=2.62 GRU twin=2.63 PINN (ours)=2.65 n=180
+  us30   MVP (AVD 350 m=3.61 physics twin=2.93 MLP twin=2.81 GRU twin=2.82 PINN (ours)=2.93 n=180
+  drift  MVP (AVD 350 m=3.73 physics twin=2.83 MLP twin=2.78 GRU twin=2.74 PINN (ours)=2.74 n=180
+== Table real-anchored ==
+  Oracle MPC                   comp=2.220 def=0.0589 VP=13.3
+  MPC-physics twin             comp=2.402 def=0.0640 VP=14.9
+  MPC-PINN (ours)              comp=2.422 def=0.0650 VP=14.4
+  MPC-PINN v1                  comp=2.428 def=0.0653 VP=14.2
+  MPC-MLP twin                 comp=2.441 def=0.0655 VP=14.6
+  MPC-GRU twin                 comp=2.451 def=0.0656 VP=15.1
+  MPC-PINN no-censoring        comp=2.667 def=0.0707 VP=19.6
+  MVP (AVD 350 ms)             comp=3.493 def=0.0928 VP=32.0
+  DDDR+AVsearch                comp=3.882 def=0.1009 VP=42.7
+  ours - MPC-MLP twin                           n=276 diff=-0.018 CI[-0.029,-0.007] p=2.5e-09 cliff=+0.01 seeds=1/1 frac>0=0.35
+  ours - MPC-GRU twin                           n=276 diff=-0.029 CI[-0.042,-0.016] p=4.8e-12 cliff=+0.01 seeds=1/1 frac>0=0.32
+  ours - MVP (AVD 350 ms)                       n=276 diff=-1.071 CI[-1.145,-0.998] p=6.7e-47 cliff=+0.38 seeds=1/1 frac>0=0.01
+  ours - MPC-physics twin                       n=276 diff=+0.020 CI[+0.005,+0.034] p=8e-09 cliff=-0.01 seeds=1/1 frac>0=0.63
+  no-censoring - ours                           n=276 diff=+0.245 CI[+0.198,+0.296] p=2.1e-23 cliff=-0.08 seeds=1/1 frac>0=0.60

@@ -1,0 +1,2 @@
+CLEAN_confirm4_s27: 1200 rows, matched 1200, bit-identical 1200/1200
+  max abs diff per metric: {'score': '0.00e+00', 'deficit': '0.00e+00', 'vpace_pct': '0.00e+00', 'pulses_pm': '0.00e+00', 'pauses': '0.00e+00', 'early_score': '0.00e+00', 'brier': '0.00e+00'}

@@ -1,0 +1,16 @@
+realanchored_orig_nondet
+   vs MVP composite   diff=-1.0754 one-sided p=3.1e-47 Holm=9.4e-47
+   vs MVP deficit     diff=-0.0282 one-sided p=5.4e-47 Holm=1.1e-46
+   vs no-censoring    diff=-0.2452 one-sided p=6.7e-27 Holm=6.7e-27
+   vs MLP             diff=-0.0271 one-sided p=2.1e-16 Holm=8.5e-16
+   vs GRU             diff=-0.0381 one-sided p=2.9e-16 Holm=8.7e-16
+   vs physics         diff=+0.0157 one-sided p=1 Holm=1
+   vs PINN v1         diff=-0.0104 one-sided p=0.15 Holm=0.3
+realanchored
+   vs MVP composite   diff=-1.0712 one-sided p=3.4e-47 Holm=1e-46
+   vs MVP deficit     diff=-0.0278 one-sided p=3.6e-47 Holm=1e-46
+   vs no-censoring    diff=-0.2451 one-sided p=1e-23 Holm=1e-23
+   vs MLP             diff=-0.0184 one-sided p=1.2e-09 Holm=3.7e-09
+   vs GRU             diff=-0.0291 one-sided p=2.4e-12 Holm=9.6e-12
+   vs physics         diff=+0.0199 one-sided p=1 Holm=1
+   vs PINN v1         diff=-0.0062 one-sided p=0.95 Holm=1
