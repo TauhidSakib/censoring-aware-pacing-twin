@@ -1,0 +1,77 @@
+# Central record of every experiment setting used in the study.
+# The frozen, pre-registered code (pacing/*.py, run_experiment.py; SHA-256 in PREREGISTRATION_DETFIX.md) keeps
+# its own constants so that the registered hashes stay valid. tests/test_config.py fails if any value below
+# differs from the code, so this file cannot silently drift from what was actually run.
+
+simulator:
+  calibration: v2                    # pacing/sim.py CAL_DEFAULT
+  day_minutes: 20.0
+  decide_every_beats: 4
+  max_rate_bpm: 130.0
+  need_rest: 76.0
+  need_gain: 1.0
+  conduction_time_noise_sd_s: 0.008
+  misspecified_fraction: 0.5
+  diseases: [SND, AVB1, MobitzI, MobitzII, CHB, BTS_AF]
+  cal_v2: {erp: [0.20, 0.28], kcl: 0.5, cmin: [0.12, 0.17]}
+  activity_levels: {rest: [0.03, 0.10], walk: [0.30, 0.40], exercise: [0.70, 0.85], recovery: [0.10, 0.18]}
+  sensor_noise_sd: 0.06
+  af_episodes_bts: {count: 2, start_fraction: [0.05, 0.85], duration_s: [90, 200]}
+
+cohorts:
+  seed_formula: "patient_seed = (base + seed) * 10007 + disease_index * 101 + i"
+  calibration: {base: 7000}
+  tuning: {base: 5000, seeds: [0], patients_per_disease: 6}
+  confirmation_main: {base: 1000, seeds: [19, 20, 21, 22, 23], patients_per_disease: 20, patient_days: 600}
+  confirmation_robustness: {base: 1000, seeds: [24, 25, 26], patients_per_disease: 10, patient_days_per_condition: 180}
+  confirmation_final_model: {base: 1000, seeds: [27, 28, 29, 30, 31], patients_per_disease: 20, patient_days: 600}
+  real_anchored: {source_patients: 92, days_per_patient: 3, patient_days: 276, fit_seed_base: 8800, day_seed_base: 8900}
+
+twins:
+  online_update: {update_every_beats: 50, adam_steps: 40, window_events: 1500, lr: 0.01}
+  gru_online_update: {adam_steps: 20, window_events: 600}
+  prior_strength_n: 30.0
+  pretrain_seed: 20261202
+  grid: {n_recovery_times: 180, r_min_s: 0.02, r_max_s: 1.8}
+  sigma_min_s: 0.004
+  censored_probability_floor: 1.0e-8
+  physics: {n_params: 9}
+  mlp: {width: 32, n_params: 1251}
+  gru: {hidden: 16, width: 24, sequence: 12, n_params: 2283}
+  hybrid: {width: 24, history_inputs: true, data_aware: true, res_w: 3.0, c_cap_s: 0.15, z_cap: 3.0, n_params: 803,
+           collocation_points: 256, collocation_r: [0.02, 1.77], refractory_r_max_s: 0.10, res_near: 0.02}
+  ensemble_main: {members: 3, weighting: bayesian_bootstrap}        # runs/v2_selection.json
+  final_model: {mix: hybrid_pinn_plus_mlp}                           # selected in tune4 (PREREGISTRATION_TRY4.md)
+
+mpc:
+  rates_bpm: {start: 40, stop: 130, step: 5}
+  av_delays_s: [0.10, 0.13, 0.16, 0.20, 0.25, 0.30, 0.35]
+  n_candidates: 133
+  horizon_beats: 8
+  mc_samples: 8
+  weights: {deficit: 30.0, vpace: 1.0, pulses_per_min: 0.004, oversupply: 3.0, switching: 0.01}
+  oversupply_threshold: 1.10
+  micro: {horizon_beats: 4, mc_samples: 2, local_candidates_max: 15, update_every_beats: 1000, adam_steps: 5, window_events: 300}
+
+comparators:
+  mvp: {av_window_s: [0.35, 0.40], switch_rule: "2 of last 4 non-conducted", checks_min: [1, 2, 4, 8, 16]}
+  primary_clinical: "MVP (AVD 350 ms)"
+  sensor_rate_bpm: [60, 130]
+
+statistics:
+  primary_test: paired Wilcoxon signed-rank over patient-days
+  multiplicity: Holm
+  bootstrap_resamples: {main_paired_ci: 4000, subgroup_ci: 2000, cvar_ci: 2000}   # make_paper_assets.py, advanced_stats.py, run_experiment.py
+  equivalence_margin: 0.10
+  rope: 0.05
+  cvar_fraction: 0.10
+  weighting_sensitivity: 100
+
+hardware:
+  board: Silicon Labs SLSTK3401A (EFM32PG1B200F256GM48, Cortex-M4F)
+  clock_mhz: 13
+  supply_v: 1.8
+  compiler: arm-none-eabi-gcc 12.2, -O2, -mfpu=fpv4-sp-d16 -mfloat-abi=hard
+  meter: Keithley 2450 SourceMeter
+  repeats: "3-5"
+  emulator: QEMU 7.2 mps2-an386, -icount

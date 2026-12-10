@@ -78,6 +78,17 @@ docker build -t m4bench .
 docker run --rm -v "$PWD":/work m4bench sh -c "make && make run"
 ```
 
+## Reproduce the paper
+
+```bash
+./run_all.sh verify   # ~1 min: 47 tests, rebuild results/final_results.json, check 76 manuscript values
+./run_all.sh assets   # ~30 s: every table and figure from the stored runs
+./run_all.sh rerun    # ~2.5 h: re-execute all confirmatory runs into runs/*_repro and compare row by row
+```
+
+Settings: `configs/experiment.yaml` (tested against the code). Versions, seeds, cohorts, data licences and the
+hardware protocol: [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
+
 ## Data
 
 Raw datasets are not redistributed here. PaceBench scripts download them from PhysioNet under their own licences:
