@@ -231,7 +231,7 @@ def enrich2(d):
     d.edge("lb", "fn", style=arrow(color="#D55E00", dashed=True), exit=(ex, 1), entry=((234 - fn["x"]) / fn["w"], 1),
            points=[(520, 734), (5, 734), (5, 359), (234, 359)])
     d.node("upd", "∇<sub><i>θ</i>, <i>φ</i></sub> &nbsp;(Adam, lr 0.01)", 240, 738, 260, 18, style=T(12, color="#D55E00", align="left"))
-    d.node("key", "<i>R</i> &nbsp;recovery time<br><i>d</i> &nbsp;autonomic drive<br><i>a</i><sub>P</sub> &nbsp;atrial paced"
+    d.node("key", "<i>R</i> &nbsp;recovery time<br><i>d</i> &nbsp;activity demand<br><i>a</i><sub>P</sub> &nbsp;atrial paced"
            "<br><i>c</i><sub>prev</sub> &nbsp;last AV time<br><i>ℓ</i> &nbsp;nodal load", 40, 636, 140, 84,
            style=T(11.5, align="left", color="#555555"))
 

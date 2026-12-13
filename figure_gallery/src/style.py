@@ -31,7 +31,7 @@ SHORT = {
     "Micro MPC-PINN (ours)": "Micro twin-MPC (ours)", "MVP (AVD 350 ms)": "MVP-style 350 ms",
     "MVP (AVD 400 ms)": "MVP-style 400 ms", "DDDR+AVsearch": "DDDR + AV search", "MPC-MLP twin": "MPC + MLP twin",
     "MPC-physics twin": "MPC + physics twin", "MPC-GRU twin": "MPC + GRU twin", "Oracle MPC": "Oracle MPC",
-    "MPC-PINN no-censoring": "MPC, censoring ignored", "MPC-PINN v1": "MPC + hybrid PINN v1",
+    "MPC-PINN no-censoring": "MPC, censoring ignored", "MPC-PINN v1": "MPC + hybrid PINN twin",
     "MPC-population": "MPC + population model", "MPC-MLP twin +robust": "MPC + MLP twin (robust)",
     "MPC-PINN (ours) w/o ensemble": "Twin-MPC w/o ensemble", "Micro MPC-MLP": "Micro MPC + MLP",
     "Micro MPC-physics": "Micro MPC + physics", "DDD (AVD 180 ms)": "DDD 180 ms", "DDD": "DDD 150 ms",

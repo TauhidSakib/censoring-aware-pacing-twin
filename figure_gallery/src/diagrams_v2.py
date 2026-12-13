@@ -209,7 +209,7 @@ def fig2v2():
     # ---- numbered training steps
     step(d, "s1", 1, N["fu"]["x"] - 10, N["fu"]["y"] - 10, INK)
     step(d, "s2", 2, N["lb"]["x"] - 10, N["lb"]["y"] - 10, RED)
-    N["upd"]["label"] = ("∇<sub><i>θ</i>, <i>φ</i></sub> &nbsp;Adam (lr 0.01): 40 steps every 50 sensed beats")
+    N["upd"]["label"] = ("∇<sub><i>θ</i>, <i>φ</i></sub> &nbsp;Adam (lr 0.01): 40 steps every 50 beats")
     N["upd"]["w"] = 470
     step(d, "s3", 3, N["upd"]["x"] - 28, N["upd"]["y"] - 1, RED)
     d.node("stepk", "<b>1</b> forward &nbsp; <b>2</b> loss &nbsp; <b>3</b> online update",

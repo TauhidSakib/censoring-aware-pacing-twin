@@ -150,6 +150,10 @@ res4 = []
 for i, (c, g) in enumerate(sel):
     m, lo, hi = ci(paired(rows, c, MVP))
     res4.append((c, g, m, lo, hi))
+# "w/o ensemble" is the same single hybrid twin as "MPC-PINN v1" (600/600 identical scores): CI still drawn above
+# (keeps the random stream, hence every other interval, unchanged) but the duplicate row is not plotted.
+res4 = [r for r in res4 if r[0] != "MPC-PINN (ours) w/o ensemble"]
+n = len(res4)
 y = np.arange(n)[::-1].astype(float)
 prev = None
 for (c, g, m, lo, hi), yy in zip(res4, y):

@@ -8,7 +8,7 @@
   "runs/v2_selection.json": "f6b9d5014e2c35677fecff007c446c017ac2e3784db5c33c1e55ffad1a234055"
  },
  "code_registration": "PREREGISTRATION_DETFIX.md",
- "git_commit": "f41baf0",
+ "git_commit": "4df8249",
  "main": {
   "provenance": {
    "run": "final_v2",
